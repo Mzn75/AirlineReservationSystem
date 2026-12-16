@@ -1,45 +1,218 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
-
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@500;600;700&family=Syne:wght@700;800&display=swap');
 :root {
-    /* Surfaces */
-    --bg-canvas: #F4F2EC;
+    --bg-canvas: #F6F5F1;
     --bg-surface: #FFFFFF;
-    --bg-subtle: #EAE6DC;
-    --border-hairline: #D4CFC3;
-    /* Typography & Anchors */
-    --ink-primary: #111315;
-    --ink-secondary: #4E535A;
-    --ink-muted: #7C828B;
-    /* Brand & Aviation Accents */
-    --navy-deep: #0F233C;
-    --accent-primary: #D92B2B;
-    --accent-hover: #B31E1E;
+    --bg-subtle: #ECE9E1;
+    --border-hairline: #D6D1C4;
+    --ink-primary: #121212;
+    --ink-secondary: #4B5058;
+    --ink-muted: #7E848E;
+    --accent-primary: #D72626;
+    --accent-hover: #B01C1C;
     --accent-tint: #FDECEC;
-    --gold-livery: #B8862D;
-    /* Status & Seat Semantics */
-    --status-success-bg: #E6F4ED;
-    --status-success-ink: #136F48;
+    --gold-livery: #B58428;
+    --status-ok-bg: #E6F4ED;
+    --status-ok-ink: #136F48;
     --status-warn-bg: #FEF3C7;
     --status-warn-ink: #9A5B00;
-    --status-danger-bg: #FDECEC;
-    --status-danger-ink: #B31E1E;
-    /* Fonts */
-    --font-display: 'Archivo', sans-serif;
-    --font-body: 'Plus Jakarta Sans', sans-serif;
-    --font-mono: 'IBM Plex Mono', monospace;
+    --status-err-bg: #FDECEC;
+    --status-err-ink: #B01C1C;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
 }
 
-/* Optional Dark Cockpit Mode (toggle via data-theme="dark" on <html>) */
 [data-theme="dark"] {
-    --bg-canvas: #0B0E14;
-    --bg-surface: #131822;
-    --bg-subtle: #1B2230;
-    --border-hairline: #283142;
-    --ink-primary: #F3F4F6;
-    --ink-secondary: #9CA3AF;
-    --ink-muted: #6B7280;
-    --navy-deep: #070A0F;
-    --accent-primary: #FF3B30;
-    --accent-hover: #E02E24;
-    --accent-tint: rgba(255, 59, 48, 0.14);
+    --bg-canvas: #0E0E10;
+    --bg-surface: #16161A;
+    --bg-subtle: #1F1F25;
+    --border-hairline: #2D2D36;
+    --ink-primary: #F5F5F7;
+    --ink-secondary: #A1A1AA;
+    --ink-muted: #6E6E77;
+    --accent-primary: #FF453A;
+    --accent-hover: #E0352B;
+    --accent-tint: rgba(255, 69, 58, 0.14);
+    --gold-livery: #D4A243;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+h1, h2, h3, .ej-brand, .iata-code {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+}
+
+.mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Top Livery Navbar */
+.ej-navbar {
+    background: #121212;
+    color: #FFFFFF;
+    border-bottom: 3px solid var(--accent-primary);
+    padding: 0.85rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ej-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-size: 1.15rem;
+}
+
+.ej-badge-miles {
+    background: rgba(181, 132, 40, 0.18);
+    border: 1px solid var(--gold-livery);
+    color: #F3D08A;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 4px;
+}
+
+/* Perforated Boarding-Pass Flight Card */
+.flight-ticket-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 10px;
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+    .flight-ticket-card:hover {
+        transform: translateY(-2px);
+    }
+
+.flight-ticket-main {
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+
+.flight-ticket-stub {
+    padding: 1.25rem 1.5rem;
+    border-left: 2px dashed var(--border-hairline);
+    background: var(--bg-subtle);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-end;
+    position: relative;
+}
+
+    /* Semicircular Ticket Punch Notches */
+    .flight-ticket-stub::before,
+    .flight-ticket-stub::after {
+        content: '';
+        position: absolute;
+        left: -9px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--bg-canvas);
+        border: 1px solid var(--border-hairline);
+    }
+
+    .flight-ticket-stub::before {
+        top: -9px;
+    }
+
+    .flight-ticket-stub::after {
+        bottom: -9px;
+    }
+
+.iata-code {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+}
+
+/* Primary Crimson CTA */
+.btn-ej-primary {
+    background: var(--accent-primary);
+    color: #FFFFFF;
+    border: none;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.88rem;
+    padding: 0.65rem 1.2rem;
+    border-radius: 6px;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: background 0.15s ease;
+}
+
+    .btn-ej-primary:hover {
+        background: var(--accent-hover);
+    }
+
+/* Interactive Cabin Seat Buttons */
+.seat-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px 6px 3px 3px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s ease;
+}
+
+.seat-available {
+    background: var(--bg-surface);
+    border: 1.5px solid var(--ink-primary);
+    color: var(--ink-primary);
+}
+
+    .seat-available:hover {
+        border-color: var(--accent-primary);
+        background: var(--accent-tint);
+    }
+
+.seat-selected {
+    background: var(--accent-primary);
+    border: 1.5px solid var(--accent-primary);
+    color: #FFFFFF;
+}
+
+.seat-locked {
+    background: var(--status-warn-bg);
+    border: 1.5px dashed #B45309;
+    color: var(--status-warn-ink);
+    cursor: not-allowed;
+}
+
+.seat-occupied {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-muted);
+    cursor: not-allowed;
 }
