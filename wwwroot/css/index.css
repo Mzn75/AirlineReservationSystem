@@ -1,0 +1,172 @@
+﻿/* ==================== SEARCH BAR CARD & HORIZONTAL GRID ==================== */
+.search-bar {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 14px;
+    padding: 1.15rem 1.25rem;
+    display: grid;
+    grid-template-columns: 1.2fr 1.2fr 0.9fr auto;
+    gap: 0.9rem;
+    align-items: end;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 6px 20px rgba(18, 18, 18, 0.04);
+}
+
+    .search-bar .field {
+        min-width: 0;
+    }
+
+        .search-bar .field label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--ink-secondary);
+            margin-bottom: 0.35rem;
+        }
+
+        .search-bar .field input[type="date"],
+        .field-dropdown-btn {
+            width: 100%;
+            height: 42px;
+            padding: 0 0.75rem;
+            background: var(--bg-canvas);
+            border: 1px solid var(--border-hairline);
+            border-radius: 9px;
+            color: var(--ink-primary);
+            font-family: var(--font-body);
+            font-size: 0.88rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-align: left;
+            transition: border-color 0.15s ease;
+        }
+
+        .search-bar .field input[type="date"] {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+        }
+
+            .search-bar .field input[type="date"]:focus,
+            .field-dropdown-btn:hover,
+            .field-dropdown-btn[aria-expanded="true"] {
+                outline: none;
+                border-color: var(--accent-primary);
+            }
+
+.field-dropdown-btn::after {
+    margin-left: auto;
+}
+
+.search-bar .btn-ej-primary {
+    height: 42px;
+    padding: 0 1.4rem;
+    white-space: nowrap;
+}
+
+.iata-pill {
+    background: #121212;
+    color: #FFFFFF;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    flex-shrink: 0;
+}
+
+.airport-menu {
+    width: 100%;
+    min-width: 260px;
+    margin-top: 6px !important;
+}
+
+.airport-opt {
+    display: flex !important;
+    align-items: center;
+    gap: 0.65rem;
+    line-height: 1.2;
+}
+
+.opt-code {
+    background: var(--bg-subtle);
+    color: var(--ink-primary);
+    border: 1px solid var(--border-hairline);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 4px 7px;
+    border-radius: 6px;
+    min-width: 42px;
+    text-align: center;
+}
+
+.airport-opt.active,
+.airport-opt:active {
+    background-color: var(--accent-tint) !important;
+    color: var(--ink-primary) !important;
+}
+
+    .airport-opt.active .opt-code {
+        background-color: var(--accent-primary);
+        border-color: var(--accent-primary);
+        color: #FFFFFF;
+    }
+
+@media (max-width: 991.98px) {
+    .search-bar {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .search-bar {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==================== WORKSPACE 2-COLUMN GRID & CABIN MAP ==================== */
+.workspace {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.fuselage {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 14px;
+    padding: 1.35rem;
+}
+
+.lock-banner {
+    background: var(--status-warn-bg);
+    color: var(--status-warn-ink);
+    border: 1px solid #F59E0B;
+    padding: 0.6rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.seat-row {
+    display: grid;
+    grid-template-columns: 40px 40px 28px 40px 40px;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-bottom: 0.55rem;
+    align-items: center;
+}
+
+@media (max-width: 991.98px) {
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+}

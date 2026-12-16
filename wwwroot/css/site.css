@@ -1,28 +1,23 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@500;600;700&family=Syne:wght@700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@500;600;700&family=Syne:wght@700;800&display=swap');
 
 :root {
-    /* Washi Boarding-Pass Stock & Surfaces */
     --bg-canvas: #F6F5F1;
     --bg-surface: #FFFFFF;
     --bg-subtle: #ECE9E1;
     --border-hairline: #D6D1C4;
-    /* Sumi-Ink Typography */
     --ink-primary: #121212;
     --ink-secondary: #4B5058;
     --ink-muted: #7E848E;
-    /* E-JUST Air Flagship Livery */
     --accent-primary: #D72626;
     --accent-hover: #B01C1C;
     --accent-tint: #FDECEC;
     --gold-livery: #B58428;
-    /* Semantic Status & Seat Lock Colors */
     --status-ok-bg: #E6F4ED;
     --status-ok-ink: #136F48;
     --status-warn-bg: #FEF3C7;
     --status-warn-ink: #9A5B00;
     --status-err-bg: #FDECEC;
     --status-err-ink: #B01C1C;
-    /* Typography */
     --font-display: 'Syne', sans-serif;
     --font-body: 'DM Sans', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
@@ -46,16 +41,19 @@
     box-sizing: border-box;
 }
 
-body {
-    margin: 0;
+html, body {
+    margin: 0 !important;
+    padding: 0 !important;
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
+}
+
+body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 h1, h2, h3, .ej-brand, .ej-logo-main, .iata-code {
