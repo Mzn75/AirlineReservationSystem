@@ -1,0 +1,160 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — E-JUST Air</title>
+
+    <!-- Architectural Airline Typography: Syne + DM Sans + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 + Bootstrap Icons + Unified E-JUST Air Livery CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/ejust-air.css" asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    }
+
+    <!-- ==================== 1. COMPACT TOP UTILITY BAR (30px) ==================== -->
+    <div class="ej-utility-bar">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3 gap-md-4">
+                <span><i class="bi bi-telephone me-1"></i> Passenger Support: <strong>19840</strong></span>
+                <span class="d-none d-sm-inline"><i class="bi bi-envelope me-1"></i> support@ejustair.com</span>
+                <span class="d-none d-md-inline"><i class="bi bi-geo-alt me-1"></i> Hubs: HBE • CAI • NRT</span>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <span class="ej-guest-tag mono">GUEST PORTAL</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. COMPACT PUBLIC AIRLINE NAVBAR (50px) ==================== -->
+    <header class="ej-header sticky-top">
+        <nav class="navbar navbar-expand-lg container">
+            <!-- Winged Emblem + E-JUST AIR Wordmark -->
+            <a class="navbar-brand ej-logo" asp-controller="Home" asp-action="Index">
+                <svg width="30" height="24" viewBox="0 0 48 38" fill="none" aria-hidden="true">
+                    <path d="M6 27C14 27 24 20 35 7L42 10C31 23 20 31 6 31V27Z" fill="#D72626" />
+                    <path d="M12 20C19 20 26 15 32 7L27 5C21 12 16 16 12 17V20Z" fill="#121212" />
+                    <circle cx="37" cy="24" r="3" fill="#D72626" />
+                </svg>
+                <div class="ej-logo-text">
+                    <span class="ej-logo-main">E-JUST AIR</span>
+                    <span class="ej-logo-sub">EGYPT • JAPAN</span>
+                </div>
+            </a>
+
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#ejPublicNav"
+                    aria-controls="ejPublicNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="ejPublicNav">
+                <!-- Public Guest Navigation Links -->
+                <ul class="navbar-nav mx-auto gap-lg-1 my-2 my-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link ej-nav-link @(currentController == "Home" && currentAction == "Index" ? "active" : "")"
+                           asp-controller="Home" asp-action="Index">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link ej-nav-link @(currentController == "Reservation" && currentAction == "Search" ? "active" : "")"
+                           asp-controller="Reservation" asp-action="Search">Explore Flights</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link ej-nav-link @(currentController == "Reservation" && currentAction == "Schedule" ? "active" : "")"
+                           asp-controller="Reservation" asp-action="Schedule">Flight Schedule</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link ej-nav-link @(currentController == "Home" && currentAction == "Destinations" ? "active" : "")"
+                           asp-controller="Home" asp-action="Destinations">Destinations</a>
+                    </li>
+                </ul>
+
+                <!-- Right Pill Button: Sign In / Register -->
+                <div class="d-flex align-items-center gap-2">
+                    @if (currentController == "Account" && currentAction == "Login")
+                    {
+                        <a asp-controller="Account" asp-action="Register" class="ej-account-pill text-decoration-none">
+                            <span class="ej-pill-icon"><i class="bi bi-person-plus"></i></span>
+                            <span class="text-start lh-1">
+                                <span class="d-block fw-bold" style="font-size: 0.8rem;">Create Account</span>
+                                <small style="font-size: 0.64rem; opacity: 0.82;">Join EJ Miles</small>
+                            </span>
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="ej-account-pill text-decoration-none">
+                            <span class="ej-pill-icon"><i class="bi bi-person"></i></span>
+                            <span class="text-start lh-1">
+                                <span class="d-block fw-bold" style="font-size: 0.8rem;">Sign In</span>
+                                <small style="font-size: 0.64rem; opacity: 0.82;">or Register</small>
+                            </span>
+                        </a>
+                    }
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ==================== 3. FULL-WIDTH MAIN WORKSPACE ==================== -->
+    <main class="ej-main">
+        @RenderBody()
+    </main>
+
+    <!-- ==================== 4. COMPACT SINGLE-LINE FOOTER (38px) ==================== -->
+    <footer class="ej-footer">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <strong style="font-family: var(--font-display);">E-JUST AIR</strong>
+                <span class="text-muted ms-2">HBE • CAI • NRT • DXB • JED • LHR</span>
+            </div>
+            <div class="text-muted">
+                24/7 Support: <strong>19840</strong> • support@ejustair.com • &copy; 2026 E-JUST Air
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const successMsg = '@Html.Raw(TempData["Success"]?.ToString()?.Replace("'", "\\'"))';
+                const errorMsg = '@Html.Raw(TempData["Error"]?.ToString()?.Replace("'", "\\'"))';
+
+                if (successMsg) {
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'success',
+                        title: successMsg,
+                        showConfirmButton: false,
+                        timer: 3500,
+                        timerProgressBar: true
+                    });
+                }
+                if (errorMsg) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Notice',
+                        text: errorMsg,
+                        confirmButtonColor: '#D72626'
+                    });
+                }
+            });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
