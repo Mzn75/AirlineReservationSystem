@@ -1,0 +1,369 @@
+﻿/* ==================== 1. TOP AIRLINE UTILITY BAR ==================== */
+.ej-utility-bar {
+    background-color: #121212;
+    color: #F5F5F7;
+    font-size: 0.78rem;
+    padding: 0.05rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ej-miles-tag {
+    background: rgba(181, 132, 40, 0.2);
+    border: 1px solid rgba(212, 162, 67, 0.45);
+    color: #F6D896;
+    padding: 0.18rem 0.65rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.72rem;
+}
+
+.ej-admin-tag {
+    background: rgba(215, 38, 38, 0.22);
+    border: 1px solid rgba(215, 38, 38, 0.5);
+    color: #FCA5A5;
+    padding: 0.18rem 0.65rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.72rem;
+}
+
+/* ==================== 2. HORIZONTAL AIRLINE NAVBAR ==================== */
+.ej-header {
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-hairline);
+    box-shadow: 0 2px 12px rgba(18, 18, 18, 0.04);
+}
+
+.ej-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+}
+
+.ej-logo-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+}
+
+.ej-logo-main {
+    font-weight: 800;
+    font-size: 1.25rem;
+    color: var(--ink-primary);
+}
+
+.ej-logo-sub {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--accent-primary);
+}
+
+.ej-nav-link {
+    color: var(--ink-primary) !important;
+    font-weight: 600;
+    font-size: 0.92rem;
+    padding: 0.55rem 0.95rem !important;
+    border-radius: 999px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+    .ej-nav-link:hover {
+        background-color: var(--bg-subtle);
+        color: var(--accent-primary) !important;
+    }
+
+    .ej-nav-link.active {
+        background-color: var(--accent-tint);
+        color: var(--accent-primary) !important;
+    }
+
+/* Pill-Shaped Account Menu */
+.ej-account-pill {
+    background-color: #121212;
+    color: #FFFFFF;
+    border: 1px solid #2D2D36;
+    border-radius: 999px;
+    padding: 0.42rem 1rem 0.42rem 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    transition: background-color 0.15s ease;
+}
+
+    .ej-account-pill:hover {
+        background-color: var(--accent-primary);
+        border-color: var(--accent-primary);
+    }
+
+.ej-pill-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    display: grid;
+    place-items: center;
+    font-size: 0.95rem;
+}
+
+.ej-dropdown {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 12px;
+    padding: 0.45rem;
+    min-width: 230px;
+}
+
+    .ej-dropdown .dropdown-item {
+        color: var(--ink-primary);
+        border-radius: 8px;
+        padding: 0.5rem 0.85rem;
+        font-size: 0.88rem;
+    }
+
+        .ej-dropdown .dropdown-item:hover {
+            background-color: var(--bg-subtle);
+        }
+
+/* ==================== 3. FLIGHT BOOKING WIDGET & INPUTS ==================== */
+.ej-booking-widget {
+    background-color: var(--bg-surface);
+    background-image: radial-gradient(var(--border-hairline) 0.75px, transparent 0.75px);
+    background-size: 18px 18px;
+    border: 1px solid var(--border-hairline);
+    border-radius: 18px;
+    box-shadow: 0 14px 34px rgba(18, 18, 18, 0.07);
+    padding: 1.5rem;
+}
+
+.ej-pill-tabs {
+    background: var(--bg-subtle);
+    padding: 0.3rem;
+    border-radius: 999px;
+    display: inline-flex;
+    gap: 0.25rem;
+}
+
+.ej-pill-tab {
+    border: none;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 0.42rem 1.1rem;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+    .ej-pill-tab.active {
+        background: var(--ink-primary);
+        color: var(--bg-surface);
+    }
+
+.ej-field-box {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 12px;
+    padding: 0.65rem 0.9rem;
+    transition: border-color 0.15s ease;
+}
+
+    .ej-field-box:focus-within {
+        border-color: var(--accent-primary);
+    }
+
+.ej-field-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    display: block;
+    margin-bottom: 0.15rem;
+}
+
+.btn-ej-primary,
+.btn-ej-search {
+    background-color: var(--accent-primary);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 0.72rem 1.4rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+    .btn-ej-primary:hover,
+    .btn-ej-search:hover {
+        background-color: var(--accent-hover);
+        color: #FFFFFF;
+    }
+
+/* ==================== 4. PERFORATED BOARDING-PASS TICKET CARDS ==================== */
+.flight-ticket-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 14px;
+    display: grid;
+    grid-template-columns: 1fr 225px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+    .flight-ticket-card:hover {
+        border-color: var(--ink-primary);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(18, 18, 18, 0.06);
+    }
+
+.flight-ticket-main {
+    padding: 1.35rem 1.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+
+.flight-ticket-stub {
+    padding: 1.35rem 1.5rem;
+    border-left: 2px dashed var(--border-hairline);
+    background: var(--bg-subtle);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-end;
+    position: relative;
+}
+
+    /* Semicircular Boarding-Pass Punch Notches */
+    .flight-ticket-stub::before,
+    .flight-ticket-stub::after {
+        content: '';
+        position: absolute;
+        left: -9px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--bg-canvas);
+        border: 1px solid var(--border-hairline);
+    }
+
+    .flight-ticket-stub::before {
+        top: -9px;
+    }
+
+    .flight-ticket-stub::after {
+        bottom: -9px;
+    }
+
+.iata-code {
+    font-size: 1.85rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--ink-primary);
+}
+
+@media (max-width: 767.98px) {
+    .flight-ticket-card {
+        grid-template-columns: 1fr;
+    }
+
+    .flight-ticket-stub {
+        border-left: none;
+        border-top: 2px dashed var(--border-hairline);
+        align-items: stretch;
+    }
+
+        .flight-ticket-stub::before,
+        .flight-ticket-stub::after {
+            display: none;
+        }
+}
+
+/* ==================== 5. INTERACTIVE CABIN SEAT MAP (REQ-5 & REQ-9) ==================== */
+.fuselage-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 16px;
+    padding: 1.5rem;
+}
+
+.seat-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px 8px 4px 4px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s ease;
+}
+
+.seat-available {
+    background: var(--bg-surface);
+    border: 1.5px solid var(--ink-primary);
+    color: var(--ink-primary);
+}
+
+    .seat-available:hover {
+        border-color: var(--accent-primary);
+        background: var(--accent-tint);
+    }
+
+.seat-selected {
+    background: var(--accent-primary);
+    border: 1.5px solid var(--accent-primary);
+    color: #FFFFFF;
+}
+
+.seat-locked {
+    background: var(--status-warn-bg);
+    border: 1.5px dashed #B45309;
+    color: var(--status-warn-ink);
+    cursor: not-allowed;
+}
+
+.seat-occupied {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-muted);
+    cursor: not-allowed;
+}
+
+/* ==================== 6. STATUS PILLS & FOOTER ==================== */
+.badge-status-ok {
+    background: var(--status-ok-bg);
+    color: var(--status-ok-ink);
+    font-weight: 700;
+    font-size: 0.76rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+}
+
+.badge-status-warn {
+    background: var(--status-warn-bg);
+    color: var(--status-warn-ink);
+    font-weight: 700;
+    font-size: 0.76rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+}
+
+.badge-status-err {
+    background: var(--status-err-bg);
+    color: var(--status-err-ink);
+    font-weight: 700;
+    font-size: 0.76rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+}
+
+.ej-footer {
+    background-color: var(--bg-surface);
+    border-top: 1px solid var(--border-hairline);
+    margin-top: 3rem;
+}

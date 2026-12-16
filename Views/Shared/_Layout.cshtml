@@ -1,51 +1,196 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - AirlineReservationSystem</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <title>@ViewData["Title"] — E-JUST Air (EJ)</title>
+
+    <!-- Architectural Typography: Syne + DM Sans + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 Grid/Utilities + Icons + SweetAlert2 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/AirlineReservationSystem.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">AirlineReservationSystem</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+        bool isAdmin = User.IsInRole("Admin");
+    }
+
+    <!-- ==================== 1. TOP AIRLINE UTILITY BAR ==================== -->
+    <div class="ej-utility-bar">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-3 gap-md-4">
+                <span><i class="bi bi-telephone me-1"></i> Passenger Support: <strong>19840</strong></span>
+                <span class="d-none d-sm-inline"><i class="bi bi-envelope me-1"></i> support@ejustair.com</span>
+                <span class="d-none d-md-inline"><i class="bi bi-geo-alt me-1"></i> Hub: New Borg El Arab (HBE) &amp; Cairo (CAI)</span>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                @if (!isAdmin)
+                {
+                    <span class="ej-miles-tag">
+                        <i class="bi bi-award-fill me-1"></i> @(ViewBag.LoyaltyPoints ?? 0) EJ Miles
+                    </span>
+                }
+                else
+                {
+                    <span class="ej-admin-tag">
+                        <i class="bi bi-shield-check me-1"></i> Airline Operations Portal
+                    </span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. MAIN HORIZONTAL AIRLINE NAVBAR ==================== -->
+    <header class="ej-header sticky-top">
+        <nav class="navbar navbar-expand-lg container py-2">
+            <!-- Winged Emblem + E-JUST AIR Wordmark -->
+            <a class="navbar-brand ej-logo" asp-controller="@(isAdmin ? "Admin" : "Reservation")" asp-action="Index">
+                <svg width="42" height="34" viewBox="0 0 48 38" fill="none" aria-hidden="true">
+                    <!-- Sweeping Crimson Tailfin & Wing Arc -->
+                    <path d="M6 27C14 27 24 20 35 7L42 10C31 23 20 31 6 31V27Z" fill="#C81E2B" />
+                    <path d="M12 20C19 20 26 15 32 7L27 5C21 12 16 16 12 17V20Z" fill="#181A1F" />
+                    <circle cx="37" cy="24" r="3" fill="#C81E2B" />
+                </svg>
+                <div class="ej-logo-text">
+                    <span class="ej-logo-main">E-JUST AIR</span>
+                    <span class="ej-logo-sub">EGYPT • JAPAN</span>
+                </div>
+            </a>
+
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#ejMainNav"
+                    aria-controls="ejMainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="ejMainNav">
+                <!-- Center Horizontal Links (Like Syrian Air / JAL) -->
+                <ul class="navbar-nav mx-auto gap-lg-2 my-2 my-lg-0">
+                    @if (isAdmin)
+                    {
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link ej-nav-link @(currentController == "Admin" && currentAction == "Dashboard" ? "active" : "")"
+                               asp-controller="Admin" asp-action="Dashboard">Overview</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link ej-nav-link @(currentController == "Admin" && currentAction == "Flights" ? "active" : "")"
+                               asp-controller="Admin" asp-action="Flights">Flight Schedules</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link ej-nav-link @(currentController == "Admin" && currentAction == "Airports" ? "active" : "")"
+                               asp-controller="Admin" asp-action="Airports">Airports</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link ej-nav-link @(currentController == "Admin" && currentAction == "Bookings" ? "active" : "")"
+                               asp-controller="Admin" asp-action="Bookings">Passenger Bookings</a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link ej-nav-link @(currentController == "Reservation" && currentAction == "Search" ? "active" : "")"
+                               asp-controller="Reservation" asp-action="Search">Book a Flight</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link ej-nav-link @(currentController == "Reservation" && currentAction == "MyBookings" ? "active" : "")"
+                               asp-controller="Reservation" asp-action="MyBookings">My Bookings</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link ej-nav-link @(currentController == "Reservation" && currentAction == "CheckIn" ? "active" : "")"
+                               asp-controller="Reservation" asp-action="CheckIn">Online Check-In</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link ej-nav-link @(currentController == "Reservation" && currentAction == "Schedule" ? "active" : "")"
+                               asp-controller="Reservation" asp-action="Schedule">Flight Schedule</a>
+                        </li>
+                    }
+                </ul>
+
+                <!-- Right Pill Account Menu (Matches Reference Top-Right Pill) -->
+                <div class="dropdown">
+                    <button class="ej-account-pill dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="ej-pill-icon">
+                            <i class="bi bi-person"></i>
+                        </span>
+                        <span class="text-start lh-1">
+                            <span class="d-block fw-bold" style="font-size: 0.84rem;">
+                                @(User.Identity?.Name ?? "Passenger")
+                            </span>
+                            <small style="font-size: 0.68rem; opacity: 0.82;">
+                                @(isAdmin ? "Operations Staff" : "Manage Account")
+                            </small>
+                        </span>
+                    </button>
+
+                    <ul class="dropdown-menu dropdown-menu-end ej-dropdown shadow-sm">
+                        <li>
+                            <a class="dropdown-item" asp-controller="Account" asp-action="Profile">
+                                <i class="bi bi-person-vcard me-2 text-danger"></i> My Profile &amp; Passport
+                            </a>
+                        </li>
+                        @if (!isAdmin)
+                        {
+                            <li>
+                                <a class="dropdown-item" asp-controller="Reservation" asp-action="MyBookings">
+                                    <i class="bi bi-ticket-perforated me-2 text-danger"></i> E-Tickets &amp; Boarding Passes
+                                </a>
+                            </li>
+                        }
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="dropdown-item text-danger fw-semibold">
+                                    <i class="bi bi-box-arrow-right me-2"></i> Sign Out
+                                </button>
+                            </form>
                         </li>
                     </ul>
-                    <partial name="_LoginPartial" />
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - AirlineReservationSystem - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <!-- ==================== 3. MAIN PAGE CONTENT ==================== -->
+    <main class="ej-main">
+        @RenderBody()
+    </main>
+
+    <!-- ==================== 4. AIRLINE FOOTER ==================== -->
+    <footer class="ej-footer">
+        <div class="container py-4">
+            <div class="row gy-3 align-items-center">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <strong style="font-family: var(--font-display); font-size: 1.05rem;">E-JUST AIR</strong>
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Official Reservation Portal</span>
+                    </div>
+                    <p class="mb-0 small text-muted">
+                        Connecting Alexandria (HBE) and Cairo (CAI) to Tokyo (NRT) and major international hubs.
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end small text-muted">
+                    <div>24/7 Customer Care: <strong>19840</strong> • support@ejustair.com</div>
+                    <div class="mt-1">&copy; 2026 E-JUST Air. All rights reserved.</div>
+                </div>
+            </div>
         </div>
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script src="~/js/site.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
