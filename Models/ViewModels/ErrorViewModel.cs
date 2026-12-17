@@ -1,4 +1,4 @@
-namespace AirlineReservationSystem.Models
+namespace AirlineReservationSystem.Models.ViewModels
 {
     public class ErrorViewModel
     {

@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace AirlineReservationSystem.Models
+namespace AirlineReservationSystem.Models.ViewModels
 {
     public class RegisterViewModel
     {
