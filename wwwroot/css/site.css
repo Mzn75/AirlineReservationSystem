@@ -69,3 +69,44 @@ h1, h2, h3, .ej-brand, .ej-logo-main, .iata-code {
 .ej-main {
     flex: 1;
 }
+
+/* Custom ScrollBar & Remove Browser Password Eye */
+/* Firefox */
+html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-hairline) var(--bg-canvas);
+}
+
+/* Chrome, Edge, Safari */
+::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--border-hairline);
+    border-radius: 999px;
+    border: 2px solid var(--bg-canvas);
+}
+
+    ::-webkit-scrollbar-thumb:hover {
+        background-color: var(--accent-primary);
+    }
+
+/* Hide default Edge / IE / Chromium password reveal & clear icons */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none !important;
+    width: 0;
+    height: 0;
+}
+
+input[type="password"]::-webkit-credentials-auto-fill-button {
+    visibility: hidden;
+    display: none !important;
+    pointer-events: none;
+}

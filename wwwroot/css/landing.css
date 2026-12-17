@@ -1,0 +1,139 @@
+﻿/* ==================== 11. PUBLIC LANDING PAGE (HERO, FEATURED ROUTES, PERKS) ==================== */
+.ej-hero {
+    position: relative;
+    background: linear-gradient(180deg, rgba(18, 18, 18, 0.72) 0%, rgba(18, 18, 18, 0.86) 100%), radial-gradient(circle at 75% 20%, rgba(215, 38, 38, 0.35), transparent 52%), linear-gradient(135deg, #181A1F 0%, #24191A 100%);
+    color: #FFFFFF;
+    padding: 3.4rem 0 5.4rem;
+    overflow: hidden;
+}
+
+    .ej-hero::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(255, 255, 255, 0.08) 0.75px, transparent 0.75px);
+        background-size: 20px 20px;
+        pointer-events: none;
+    }
+
+.ej-hero-kicker {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #F6D896;
+    background: rgba(181, 132, 40, 0.18);
+    border: 1px solid rgba(212, 162, 67, 0.45);
+    padding: 0.28rem 0.8rem;
+    border-radius: 999px;
+    margin-bottom: 0.9rem;
+}
+
+.ej-hero-title {
+    font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.5rem;
+}
+
+.ej-hero-sub {
+    color: #D4D4D8;
+    font-size: 0.98rem;
+    max-width: 580px;
+    margin: 0 auto;
+}
+
+.ej-hero-widget-wrap {
+    margin-top: -3.4rem;
+    position: relative;
+    z-index: 5;
+}
+
+.ej-section-pill {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--accent-primary);
+    background: var(--accent-tint);
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    margin-bottom: 0.35rem;
+}
+
+.ej-section-title {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--ink-primary);
+}
+
+.ej-see-all {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    padding: 0.42rem 0.95rem;
+    border-radius: 999px;
+    transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+    .ej-see-all:hover {
+        border-color: var(--accent-primary);
+        color: var(--accent-primary);
+    }
+
+.ej-route-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+    .ej-route-card:hover {
+        border-color: var(--ink-primary);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(18, 18, 18, 0.06);
+    }
+
+.ej-route-top {
+    padding: 0.85rem 1.15rem 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ej-route-airports {
+    padding: 0.95rem 1.15rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ej-route-plane {
+    color: var(--accent-primary);
+    font-size: 1.2rem;
+    transform: rotate(90deg);
+}
+
+.ej-route-footer {
+    background: var(--bg-subtle);
+    border-top: 2px dashed var(--border-hairline);
+    padding: 0.85rem 1.15rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ej-perk-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 12px;
+    padding: 0.9rem 1.1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}

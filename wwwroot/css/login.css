@@ -1,4 +1,4 @@
-﻿/* ==================== 8. LOGIN / REGISTER BOARDING-PASS DETAILS ==================== */
+﻿/* ==================== LOGIN / REGISTER BOARDING-PASS DETAILS ==================== */
 .ej-gate-badge {
     background: rgba(215, 38, 38, 0.2);
     border: 1px solid var(--accent-primary);
@@ -93,3 +93,321 @@
         border-color: var(--accent-primary);
         color: var(--accent-primary);
     }
+
+/* ==================== SIDE-BY-SIDE REGISTER STAGE & LIVE e-PASSPORT ==================== */
+.ej-register-stage {
+    width: 100%;
+    max-width: 1020px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) 390px;
+    gap: 2rem;
+    align-items: center;
+}
+
+.ej-register-card {
+    max-width: none;
+}
+
+.ej-passport-book-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+/* Outer Crimson Passport Cover Rim */
+.ej-passport-cover {
+    background: #A91B1B;
+    padding: 7px 7px 10px;
+    border-radius: 14px;
+    box-shadow: 0 18px 38px rgba(18, 18, 18, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    transition: transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+    .ej-passport-cover.is-ready {
+        box-shadow: 0 20px 42px rgba(215, 38, 38, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+.ej-passport-spread {
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bg-surface);
+    border: 1px solid #C8C1B2;
+}
+
+.ej-pp-page {
+    position: relative;
+    padding: 0.9rem 1.05rem;
+}
+
+/* TOP PAGE: Warm Washi Visa Page with Subtle Guilloche Pattern */
+.ej-pp-top-page {
+    min-height: 150px;
+    background-color: #FBF9F4;
+    background-image: repeating-linear-gradient(45deg, rgba(215, 38, 38, 0.03) 0 1px, transparent 1px 10px), repeating-linear-gradient(-45deg, rgba(18, 18, 18, 0.025) 0 1px, transparent 1px 10px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.ej-pp-watermark {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: rgba(215, 38, 38, 0.07);
+    pointer-events: none;
+}
+
+.ej-pp-visa-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    position: relative;
+    z-index: 2;
+}
+
+.ej-pp-stamp-area {
+    position: relative;
+    height: 78px;
+    z-index: 2;
+}
+
+.ej-pp-page-no {
+    font-size: 0.56rem;
+    color: var(--ink-muted);
+    text-align: right;
+}
+
+/* Realistic Ink Stamps */
+.ej-ink-stamp {
+    position: absolute;
+    text-align: center;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
+    opacity: 0;
+    transform: scale(1.7) rotate(-14deg);
+    transition: transform 0.28s cubic-bezier(0.22, 1.3, 0.36, 1), opacity 0.2s ease;
+    pointer-events: none;
+}
+
+.ej-stamp-oval {
+    left: 12px;
+    top: 8px;
+    border: 2px solid var(--ink-primary);
+    color: var(--ink-primary);
+    border-radius: 50%;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.68rem;
+    background: rgba(18, 18, 18, 0.03);
+}
+
+    .ej-stamp-oval small {
+        display: block;
+        font-size: 0.48rem;
+        font-weight: 600;
+    }
+
+.ej-stamp-rect {
+    right: 10px;
+    bottom: 2px;
+    border: 2px solid var(--accent-primary);
+    color: var(--accent-primary);
+    border-radius: 4px;
+    padding: 0.32rem 0.6rem;
+    font-size: 0.72rem;
+    background: rgba(215, 38, 38, 0.05);
+    transform: scale(1.7) rotate(7deg);
+}
+
+    .ej-stamp-rect small {
+        display: block;
+        font-size: 0.48rem;
+    }
+
+.ej-ink-stamp.is-stamped {
+    opacity: 0.88;
+}
+
+.ej-stamp-oval.is-stamped {
+    transform: scale(1) rotate(-12deg);
+}
+
+.ej-stamp-rect.is-stamped {
+    transform: scale(1) rotate(5deg);
+}
+
+/* CENTER FOLDED SPINE & STITCHING */
+.ej-pp-spine {
+    height: 16px;
+    background: linear-gradient(180deg, #E1DACB 0%, #C5BBA6 48%, #EFEBE2 100%);
+    border-top: 1px solid #C6BCA8;
+    border-bottom: 1px solid #C6BCA8;
+    position: relative;
+}
+
+    .ej-pp-spine::after {
+        content: '';
+        position: absolute;
+        left: 18px;
+        right: 18px;
+        top: 50%;
+        height: 1px;
+        background: repeating-linear-gradient(90deg, #8B8170 0 12px, transparent 12px 22px);
+    }
+
+/* BOTTOM PAGE: Official Bio-Data Page */
+.ej-pp-bio-page {
+    background-color: #FFFFFF;
+    padding-bottom: 0;
+}
+
+.ej-pp-bio-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.65rem;
+    border-bottom: 1.5px solid var(--accent-primary);
+}
+
+.ej-pp-country {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--ink-primary);
+    line-height: 1;
+}
+
+.ej-pp-doc-type {
+    font-size: 0.55rem;
+    font-weight: 700;
+    color: var(--accent-primary);
+    letter-spacing: 0.06em;
+    margin-top: 2px;
+}
+
+.ej-pp-no-top strong {
+    font-size: 0.78rem;
+    color: var(--ink-primary);
+}
+
+.ej-pp-bio-content {
+    display: grid;
+    grid-template-columns: 78px 1fr;
+    gap: 0.85rem;
+    margin-bottom: 0.8rem;
+}
+
+.ej-pp-photo-box {
+    height: 102px;
+    border: 1.5px solid var(--border-hairline);
+    border-radius: 4px;
+    background: var(--bg-canvas);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.ej-pp-initials {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+    z-index: 2;
+}
+
+.ej-pp-photo-tag {
+    font-size: 0.52rem;
+    font-weight: 700;
+    color: var(--accent-primary);
+    letter-spacing: 0.12em;
+    z-index: 2;
+}
+
+.ej-pp-silhouette {
+    position: absolute;
+    bottom: -14px;
+    width: 56px;
+    height: 36px;
+    border-radius: 50% 50% 0 0;
+    background: rgba(18, 18, 18, 0.06);
+}
+
+.ej-pp-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.ej-pp-row-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+}
+
+.ej-pp-row {
+    padding: 0.2rem 0.42rem;
+    border-left: 2px solid transparent;
+    border-radius: 0 4px 4px 0;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    min-width: 0;
+}
+
+    .ej-pp-row.is-focused {
+        background: var(--accent-tint);
+        border-left-color: var(--accent-primary);
+    }
+
+.ej-pp-tiny {
+    display: block;
+    font-size: 0.52rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+    line-height: 1.1;
+}
+
+.ej-pp-data {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+    line-height: 1.25;
+}
+
+/* Classic White MRZ Zone at Bottom Edge */
+.ej-pp-mrz {
+    margin: 0 -1.05rem;
+    padding: 0.58rem 0.85rem;
+    background: var(--bg-canvas);
+    border-top: 1px solid var(--border-hairline);
+    color: var(--ink-primary);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.5;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+@media (max-width: 991.98px) {
+    .ej-register-stage {
+        grid-template-columns: 1fr;
+        max-width: 560px;
+    }
+
+    .ej-passport-book-wrap {
+        order: -1;
+        max-width: 390px;
+        margin: 0 auto;
+        width: 100%;
+    }
+}

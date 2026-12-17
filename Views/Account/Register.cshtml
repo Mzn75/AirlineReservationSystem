@@ -1,0 +1,284 @@
+﻿@model AirlineReservationSystem.Models.RegisterViewModel
+
+@{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "Register";
+}
+
+<section class="ej-auth-wrapper">
+    <div class="ej-register-stage">
+        <!-- ==================== LEFT: REGISTER FORM CARD ==================== -->
+        <div class="ej-auth-card ej-register-card">
+            <div class="ej-auth-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div>
+                        <div class="fw-bold" style="font-family: var(--font-display); font-size: 1.05rem; letter-spacing: -0.02em;">
+                            JOIN E-JUST AIR
+                        </div>
+                        <div class="mono" style="font-size: 0.65rem; color: #A1A1AA;">
+                            E-JUST AIR // NEW PASSENGER PROFILE
+                        </div>
+                    </div>
+                </div>
+                <span class="ej-gate-badge mono">EJ MILES</span>
+            </div>
+
+            <div class="ej-auth-body">
+                <p class="small text-muted mb-3">
+                    Create your passenger account to book flights, lock cabin seats, and earn EJ Miles on every trip.
+                </p>
+
+                <div asp-validation-summary="ModelOnly" class="ej-val-summary mb-3" role="alert"></div>
+
+                <form asp-controller="Account" asp-action="Register" method="post" id="registerForm" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <div class="row g-3">
+                        <!-- Full Name -->
+                        <div class="col-12">
+                            <label asp-for="FullName" class="ej-field-label">FULL NAME (AS ON PASSPORT)</label>
+                            <div class="ej-input-group">
+                                <i class="bi bi-person ej-input-icon"></i>
+                                <input asp-for="FullName" id="regFullName" class="ej-input with-icon"
+                                       data-passport-target="ppFieldName"
+                                       placeholder="e.g. Mazen Thobian" autocomplete="name" />
+                            </div>
+                            <span asp-validation-for="FullName" class="ej-field-error"></span>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="ej-field-label">EMAIL ADDRESS</label>
+                            <div class="ej-input-group">
+                                <i class="bi bi-envelope ej-input-icon"></i>
+                                <input asp-for="Email" id="regEmail" class="ej-input with-icon"
+                                       data-passport-target="ppFieldEmail"
+                                       placeholder="passenger@ejust.edu.eg" autocomplete="email" />
+                            </div>
+                            <span asp-validation-for="Email" class="ej-field-error"></span>
+                        </div>
+
+                        <!-- Passport Number -->
+                        <div class="col-md-6">
+                            <label asp-for="PassportNumber" class="ej-field-label">PASSPORT NUMBER</label>
+                            <div class="ej-input-group">
+                                <i class="bi bi-passport ej-input-icon"></i>
+                                <input asp-for="PassportNumber" id="regPassport" class="ej-input with-icon mono text-uppercase"
+                                       data-passport-target="ppFieldNo"
+                                       placeholder="A12345678" maxlength="20" />
+                            </div>
+                            <span asp-validation-for="PassportNumber" class="ej-field-error"></span>
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div class="col-md-6">
+                            <label asp-for="PhoneNumber" class="ej-field-label">PHONE NUMBER (OPTIONAL)</label>
+                            <div class="ej-input-group">
+                                <i class="bi bi-telephone ej-input-icon"></i>
+                                <input asp-for="PhoneNumber" id="regPhone" class="ej-input with-icon mono"
+                                       data-passport-target="ppFieldPhone"
+                                       placeholder="+20 1XX XXX XXXX" />
+                            </div>
+                            <span asp-validation-for="PhoneNumber" class="ej-field-error"></span>
+                        </div>
+
+                        <!-- Password -->
+                        <div class="col-md-6">
+                            <label asp-for="Password" class="ej-field-label">PASSWORD</label>
+                            <div class="ej-input-group">
+                                <i class="bi bi-lock ej-input-icon"></i>
+                                <input asp-for="Password" id="regPassword" class="ej-input with-icon pe-5"
+                                       data-passport-target="ppFieldSecurity"
+                                       placeholder="Min. 6 characters" autocomplete="new-password" />
+                                <button type="button" class="ej-eye-btn" onclick="togglePwd('regPassword', 'regEye1')"
+                                        aria-label="Toggle password visibility">
+                                    <i class="bi bi-eye" id="regEye1"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Password" class="ej-field-error"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-ej-primary w-100 mt-4 d-flex align-items-center justify-content-center gap-2">
+                        <span>Create Account</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+                </form>
+
+                <div class="ej-auth-stub mt-4 text-center">
+                    <span class="small text-muted">Already have an E-JUST Air account?</span>
+                    <a asp-controller="Account" asp-action="Login"
+                       class="small fw-bold text-decoration-none ms-1" style="color: var(--accent-primary);">
+                        Sign In
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== RIGHT: OPEN PHYSICAL E-JUST AIR PASSPORT ==================== -->
+        <aside class="ej-passport-book-wrap" aria-label="Live Passport Booklet Preview">
+            <div class="ej-passport-cover" id="ejPassportBook">
+                <div class="ej-passport-spread">
+
+                    <!-- ===== TOP PAGE: VISA & ENDORSEMENT PAGE ===== -->
+                    <div class="ej-pp-page ej-pp-top-page">
+                        <div class="ej-pp-watermark" aria-hidden="true">
+                            <svg width="88" height="70" viewBox="0 0 48 38" fill="none">
+                                <path d="M6 27C14 27 24 20 35 7L42 10C31 23 20 31 6 31V27Z" fill="currentColor" />
+                                <path d="M12 20C19 20 26 15 32 7L27 5C21 12 16 16 12 17V20Z" fill="currentColor" />
+                            </svg>
+                        </div>
+
+                        <div class="ej-pp-visa-header mono">
+                            <span>VISAS / ENDORSEMENTS</span>
+                            <span id="ppStatusLabel">PENDING DATA</span>
+                        </div>
+
+                        <div class="ej-pp-stamp-area">
+                            <div class="ej-ink-stamp ej-stamp-oval mono" id="stampEntry">
+                                <small>E-JUST AIR</small>
+                                <strong>HBE • CAI</strong>
+                                <small>VERIFIED</small>
+                            </div>
+
+                            <div class="ej-ink-stamp ej-stamp-rect mono" id="stampCleared">
+                                <strong>CLEARED</strong>
+                                <small>NRT GATE • EJ-101</small>
+                            </div>
+                        </div>
+
+                        <div class="ej-pp-page-no mono">PAGE 02</div>
+                    </div>
+
+                    <!-- ===== REALISTIC FOLDED SPINE & STITCHING ===== -->
+                    <div class="ej-pp-spine" aria-hidden="true"></div>
+
+                    <!-- ===== BOTTOM PAGE: BIOMETRIC DATA PAGE ===== -->
+                    <div class="ej-pp-page ej-pp-bio-page">
+                        <div class="ej-pp-bio-header">
+                            <div>
+                                <div class="ej-pp-country">E-JUST AIR</div>
+                                <div class="ej-pp-doc-type mono">PASSPORT • TYPE / P • CODE / EJA</div>
+                            </div>
+                            <div class="ej-pp-no-top text-end">
+                                <span class="ej-pp-tiny">Passport No.</span>
+                                <strong class="mono d-block" id="ppNoTop">---------</strong>
+                            </div>
+                        </div>
+
+                        <div class="ej-pp-bio-content">
+                            <div class="ej-pp-photo-box">
+                                <div class="ej-pp-initials mono" id="ppInitials">EJ</div>
+                                <div class="ej-pp-silhouette" aria-hidden="true"></div>
+                                <span class="ej-pp-photo-tag mono">PAX</span>
+                            </div>
+
+                            <div class="ej-pp-fields">
+                                <div class="ej-pp-row" id="ppFieldName">
+                                    <span class="ej-pp-tiny">Full Name / Nom complet</span>
+                                    <span class="ej-pp-data mono" id="ppNameVal">PASSENGER NAME</span>
+                                </div>
+
+                                <div class="ej-pp-row-split">
+                                    <div class="ej-pp-row" id="ppFieldNo">
+                                        <span class="ej-pp-tiny">Passport No.</span>
+                                        <span class="ej-pp-data mono" id="ppNoVal">---------</span>
+                                    </div>
+                                    <div class="ej-pp-row" id="ppFieldSecurity">
+                                        <span class="ej-pp-tiny">Access Key</span>
+                                        <span class="ej-pp-data mono" id="ppSecVal">UNSET</span>
+                                    </div>
+                                </div>
+
+                                <div class="ej-pp-row" id="ppFieldEmail">
+                                    <span class="ej-pp-tiny">Contact Email</span>
+                                    <span class="ej-pp-data mono text-truncate" id="ppEmailVal">name@ejust.edu.eg</span>
+                                </div>
+
+                                <div class="ej-pp-row" id="ppFieldPhone">
+                                    <span class="ej-pp-tiny">Phone / Mobile</span>
+                                    <span class="ej-pp-data mono" id="ppPhoneVal">OPTIONAL</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ej-pp-mrz mono">
+                            <div id="mrzLine1">P&lt;EJAPASSENGER&lt;&lt;NAME&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
+                            <div id="mrzLine2">---------0EJA2612170M3612170&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;04</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mono px-1" style="font-size:0.68rem; color:var(--ink-muted); font-weight:700;">
+                <span><i class="bi bi-book me-1"></i>OPEN PASSPORT PREVIEW</span>
+                <span id="ppProgressText">0 / 4 REQUIRED</span>
+            </div>
+        </aside>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function togglePwd(inputId, iconId) {
+            const $input = $('#' + inputId);
+            const $icon = $('#' + iconId);
+            const isPwd = $input.attr('type') === 'password';
+            $input.attr('type', isPwd ? 'text' : 'password');
+            $icon.attr('class', isPwd ? 'bi bi-eye-slash' : 'bi bi-eye');
+        }
+
+        $(function() {
+            const $inputs = $('#regFullName, #regEmail, #regPassport, #regPhone, #regPassword');
+
+            function updatePassport() {
+                const name = $('#regFullName').val().trim();
+                const email = $('#regEmail').val().trim();
+                const passNo = $('#regPassport').val().trim().toUpperCase();
+                const phone = $('#regPhone').val().trim();
+                const pwd = $('#regPassword').val();
+
+                $('#ppNameVal').text(name ? name.toUpperCase() : 'PASSENGER NAME');
+                $('#ppNoVal, #ppNoTop').text(passNo || '---------');
+                $('#ppEmailVal').text(email || 'name@ejust.edu.eg');
+                $('#ppPhoneVal').text(phone || 'OPTIONAL');
+                $('#ppSecVal').text(pwd.length >= 6 ? '•'.repeat(Math.min(pwd.length, 8)) + ' OK' : (pwd.length ? pwd.length + ' CHARS' : 'UNSET'));
+
+                const parts = name.split(/\s+/).filter(Boolean);
+                const initials = parts.length >= 2 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0] ? parts[0].slice(0, 2) : 'EJ');
+                $('#ppInitials').text(initials.toUpperCase());
+
+                const mrzName = name.toUpperCase().replace(/[^A-Z0-9 ]/g, '').trim().replace(/\s+/g, '<') || 'PASSENGER<<NAME';
+                const mrzNum = (passNo.replace(/[^A-Z0-9]/g, '') || '---------').padEnd(9, '<').slice(0, 9);
+                $('#mrzLine1').text(('P<EJA' + mrzName).padEnd(44, '<').slice(0, 44));
+                $('#mrzLine2').text((mrzNum + '0EJA2612170M3612170<<<<<<<<<<<<<<04').slice(0, 44));
+
+                const validName = name.length >= 2;
+                const validEmail = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/.test(email);
+                const validPass = passNo.length >= 6;
+                const validPwd = pwd.length >= 6;
+
+                const count = [validName, validEmail, validPass, validPwd].filter(Boolean).length;
+                $('#ppProgressText').text(count + ' / 4 REQUIRED');
+                $('#ppStatusLabel').text(count === 4 ? 'READY TO ISSUE' : 'PENDING DATA');
+
+                $('#stampEntry').toggleClass('is-stamped', validName && validPass);
+                $('#stampCleared').toggleClass('is-stamped', count === 4);
+                $('#ejPassportBook').toggleClass('is-ready', count === 4);
+            }
+
+            $inputs.on('input', updatePassport)
+                .on('focus', function() {
+                    $('.ej-pp-row').removeClass('is-focused');
+                    const target = $(this).data('passport-target');
+                    if (target) $('#' + target).addClass('is-focused');
+                })
+                .on('blur', function() {
+                    $('.ej-pp-row').removeClass('is-focused');
+                });
+
+            updatePassport();
+        });
+    </script>
+}
