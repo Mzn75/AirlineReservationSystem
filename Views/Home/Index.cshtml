@@ -1,263 +1,205 @@
-﻿@{
+﻿@model AirlineReservationSystem.Models.ViewModels.IndexViewModel
+@{
     Layout = "_PublicLayout";
     ViewData["Title"] = "Egypt to Japan & Beyond";
+    var airports = new[] {
+        (Code: "HBE", City: "Alexandria", Name: "Borg El Arab International"),
+        (Code: "CAI", City: "Cairo",      Name: "Cairo International"),
+        (Code: "NRT", City: "Tokyo",      Name: "Narita International"),
+        (Code: "DXB", City: "Dubai",      Name: "Dubai International"),
+        (Code: "JED", City: "Jeddah",     Name: "King Abdulaziz International"),
+        (Code: "LHR", City: "London",     Name: "Heathrow")
+    };
+    var origin = airports[0];
+    var dest = airports[2];
+
+    var routes = new[] {
+        (From: "HBE", FromCity: "Alexandria", To: "NRT", ToCity: "Tokyo",  Flight: "EJ-101", Note: "Non-stop", Price: 640),
+        (From: "CAI", FromCity: "Cairo",      To: "DXB", ToCity: "Dubai",  Flight: "EJ-204", Note: "Daily",    Price: 240),
+        (From: "CAI", FromCity: "Cairo",      To: "LHR", ToCity: "London", Flight: "EJ-308", Note: "Flagship", Price: 390)
+    };
+
+    var minDate = DateTime.Today.ToString("yyyy-MM-dd");
+    var defaultDate = DateTime.Today.AddDays(7).ToString("yyyy-MM-dd");
 }
 
-<!-- ==================== 1. FULL-WIDTH AIRLINE HERO ==================== -->
 <section class="ej-hero">
     <div class="container position-relative z-2 text-center">
-        <span class="ej-hero-kicker mono">E-JUST AIR • EGYPT ⇄ JAPAN</span>
-        <h1 class="ej-hero-title">Alexandria’s Gateway to the World</h1>
+        <h1 class="ej-hero-title">Fly Alexandria to Tokyo non-stop</h1>
         <p class="ej-hero-sub">
-            Direct and connecting flights between New Borg El Arab (HBE), Cairo (CAI), Tokyo (NRT), and major hubs.
+            Flights from Borg El Arab and Cairo to Tokyo, Dubai, Jeddah and London.
         </p>
     </div>
 </section>
 
-<!-- ==================== 2. OVERLAPPING BOOKING WIDGET ==================== -->
 <section class="container ej-hero-widget-wrap">
     <div class="ej-booking-widget">
-        <!-- Top Mode Tabs: Book Flight / Booking Inquiry -->
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div class="ej-pill-tabs" role="tablist">
-                <button type="button" class="ej-pill-tab active" data-ej-tab="bookPanel">
-                    <i class="bi bi-airplane me-1"></i> Book a Flight
+                <button type="button" class="ej-pill-tab active" role="tab" id="bookTab" aria-selected="true" aria-controls="bookPanel" data-ej-tab="bookPanel">
+                    <i class="bi bi-airplane me-1" aria-hidden="true"></i> Book a flight
                 </button>
-                <button type="button" class="ej-pill-tab" data-ej-tab="inquiryPanel">
-                    <i class="bi bi-ticket-perforated me-1"></i> Booking Inquiry
+                <button type="button" class="ej-pill-tab" role="tab" id="inquiryTab" aria-selected="false" aria-controls="inquiryPanel" data-ej-tab="inquiryPanel">
+                    <i class="bi bi-ticket-perforated me-1" aria-hidden="true"></i> Find my booking
                 </button>
             </div>
-            <span class="mono small text-muted">
-                <i class="bi bi-shield-check text-danger me-1"></i> 10-min seat hold included
-            </span>
+            <span class="small text-muted">Seats are held for 10 minutes while you book.</span>
         </div>
 
-        <!-- TAB 1: SEARCH & BOOK -->
-        <div id="bookPanel" class="ej-tab-panel">
-            <form asp-controller="Reservation" asp-action="Search" method="get" class="search-bar mb-0 border-0 p-0 shadow-none bg-transparent">
-                <!-- Origin Airport -->
-                <div class="field dropdown">
-                    <label>Origin Airport</label>
-                    <input type="hidden" name="origin" id="homeOriginVal" value="HBE" />
-                    <button class="field-dropdown-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <span class="iata-pill mono" id="homeOriginCode">HBE</span>
-                        <span class="text-truncate" id="homeOriginText">Borg El Arab, Alexandria</span>
+        <div id="bookPanel" class="ej-tab-panel" role="tabpanel" aria-labelledby="bookTab">
+            <form asp-controller="Reservation" asp-action="Search" method="get" class="search-bar">
+                <div class="field field--origin dropdown">
+                    <span class="field-label" id="homeOriginLabel">From</span>
+                    <input type="hidden" name="origin" id="homeOriginVal" value="@origin.Code" />
+                    <button class="field-dropdown-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="homeOriginLabel homeOriginText">
+                        <span class="iata-pill mono" id="homeOriginCode">@origin.Code</span>
+                        <span class="text-truncate" id="homeOriginText">@origin.City</span>
                     </button>
-                    <ul class="dropdown-menu ej-dropdown airport-menu shadow-sm">
-                        <li><button type="button" class="dropdown-item airport-opt active" data-target="homeOrigin" data-code="HBE" data-text="Borg El Arab, Alexandria"><span class="opt-code mono">HBE</span><div><strong class="d-block">Alexandria</strong><small class="text-muted">Borg El Arab International</small></div></button></li>
-                        <li><button type="button" class="dropdown-item airport-opt" data-target="homeOrigin" data-code="CAI" data-text="Cairo International"><span class="opt-code mono">CAI</span><div><strong class="d-block">Cairo</strong><small class="text-muted">Cairo International Airport</small></div></button></li>
-                        <li><button type="button" class="dropdown-item airport-opt" data-target="homeOrigin" data-code="NRT" data-text="Tokyo Narita, Japan"><span class="opt-code mono">NRT</span><div><strong class="d-block">Tokyo</strong><small class="text-muted">Narita International Airport</small></div></button></li>
-                        <li><button type="button" class="dropdown-item airport-opt" data-target="homeOrigin" data-code="DXB" data-text="Dubai International"><span class="opt-code mono">DXB</span><div><strong class="d-block">Dubai</strong><small class="text-muted">Dubai International Airport</small></div></button></li>
-                        <li><button type="button" class="dropdown-item airport-opt" data-target="homeOrigin" data-code="JED" data-text="King Abdulaziz, Jeddah"><span class="opt-code mono">JED</span><div><strong class="d-block">Jeddah</strong><small class="text-muted">King Abdulaziz International</small></div></button></li>
-                        <li><button type="button" class="dropdown-item airport-opt" data-target="homeOrigin" data-code="LHR" data-text="London Heathrow"><span class="opt-code mono">LHR</span><div><strong class="d-block">London</strong><small class="text-muted">Heathrow Airport</small></div></button></li>
+                    <ul class="dropdown-menu airport-menu shadow-sm">
+                        @foreach (var airport in Model.Airports)
+                        {
+                            <li><button type="button" class="dropdown-item airport-opt@(airport.IataCode == origin.Code ? " active" : "")" data-target="homeOrigin" data-code="@airport.IataCode" data-city="@airport.City"><span class="opt-code mono">@airport.IataCode</span><span><strong class="d-block">@airport.City</strong><small class="text-muted">@airport.Name</small></span></button></li>
+                        }
                     </ul>
                 </div>
 
-                <!-- Destination Airport -->
-                <div class="field dropdown">
-                    <label>Destination Airport</label>
-                    <input type="hidden" name="destination" id="homeDestVal" value="NRT" />
-                    <button class="field-dropdown-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <span class="iata-pill mono" id="homeDestCode">NRT</span>
-                        <span class="text-truncate" id="homeDestText">Tokyo Narita, Japan</span>
+                <button type="button" class="swap-btn" id="swapAirports" aria-label="Swap origin and destination">
+                    <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+                </button>
+
+                <div class="field field--dest dropdown">
+                    <span class="field-label" id="homeDestLabel">To</span>
+                    <input type="hidden" name="destination" id="homeDestVal" value="@dest.Code" />
+                    <button class="field-dropdown-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="homeDestLabel homeDestText">
+                        <span class="iata-pill mono" id="homeDestCode">@dest.Code</span>
+                        <span class="text-truncate" id="homeDestText">@dest.City</span>
                     </button>
-                    <ul class="dropdown-menu ej-dropdown airport-menu shadow-sm">
-                        <li><button type="button" class="dropdown-item airport-opt active" data-target="homeDest" data-code="NRT" data-text="Tokyo Narita, Japan"><span class="opt-code mono">NRT</span><div><strong class="d-block">Tokyo</strong><small class="text-muted">Narita International Airport</small></div></button></li>
-                        <li><button type="button" class="dropdown-item airport-opt" data-target="homeDest" data-code="DXB" data-text="Dubai International"><span class="opt-code mono">DXB</span><div><strong class="d-block">Dubai</strong><small class="text-muted">Dubai International Airport</small></div></button></li>
-                        <li><button type="button" class="dropdown-item airport-opt" data-target="homeDest" data-code="JED" data-text="King Abdulaziz, Jeddah"><span class="opt-code mono">JED</span><div><strong class="d-block">Jeddah</strong><small class="text-muted">King Abdulaziz International</small></div></button></li>
-                        <li><button type="button" class="dropdown-item airport-opt" data-target="homeDest" data-code="LHR" data-text="London Heathrow"><span class="opt-code mono">LHR</span><div><strong class="d-block">London</strong><small class="text-muted">Heathrow Airport</small></div></button></li>
-                        <li><button type="button" class="dropdown-item airport-opt" data-target="homeDest" data-code="HBE" data-text="Borg El Arab, Alexandria"><span class="opt-code mono">HBE</span><div><strong class="d-block">Alexandria</strong><small class="text-muted">Borg El Arab International</small></div></button></li>
-                        <li><button type="button" class="dropdown-item airport-opt" data-target="homeDest" data-code="CAI" data-text="Cairo International"><span class="opt-code mono">CAI</span><div><strong class="d-block">Cairo</strong><small class="text-muted">Cairo International Airport</small></div></button></li>
+                    <ul class="dropdown-menu airport-menu shadow-sm">
+                        @foreach (var a in airports)
+                        {
+                            <li><button type="button" class="dropdown-item airport-opt@(a.Code == dest.Code ? " active" : "")" data-target="homeDest" data-code="@a.Code" data-city="@a.City"><span class="opt-code mono">@a.Code</span><span><strong class="d-block">@a.City</strong><small class="text-muted">@a.Name</small></span></button></li>
+                        }
                     </ul>
                 </div>
 
-                <!-- Departure Date -->
-                <div class="field">
-                    <label>Departure Date</label>
-                    <input type="date" name="departureDate" value="2026-12-24" />
+                <div class="field field--date">
+                    <label class="field-label" for="homeDate">Departure date</label>
+                    <input type="text" id="homeDate" name="departureDate" value="@defaultDate" autocomplete="off" />
                 </div>
 
-                <button type="submit" class="btn-ej-primary">SEARCH FLIGHTS</button>
+                <button type="submit" class="btn-ej-primary">Search flights</button>
             </form>
         </div>
 
-        <!-- TAB 2: BOOKING INQUIRY (PNR LOOKUP) -->
-        <div id="inquiryPanel" class="ej-tab-panel d-none">
-            <form asp-controller="Reservation" asp-action="Lookup" method="get" class="row g-2 align-items-end">
-                <div class="col-md-5">
-                    <label class="ej-field-label">BOOKING REFERENCE (PNR)</label>
-                    <input type="text" name="pnr" class="ej-input mono text-uppercase" placeholder="e.g. EJ7K92" required />
+        <div id="inquiryPanel" class="ej-tab-panel d-none" role="tabpanel" aria-labelledby="inquiryTab">
+            <form asp-controller="Reservation" asp-action="Lookup" method="get" class="search-bar search-bar--inquiry">
+                <div class="field">
+                    <label class="field-label" for="inqPnr">Booking reference (PNR)</label>
+                    <input type="text" id="inqPnr" name="pnr" class="text-uppercase" placeholder="EJ7K92" autocomplete="off" required />
                 </div>
-                <div class="col-md-5">
-                    <label class="ej-field-label">PASSENGER EMAIL</label>
-                    <input type="email" name="email" class="ej-input" placeholder="passenger@ejust.edu.eg" required />
+                <div class="field">
+                    <label class="field-label" for="inqEmail">Passenger email</label>
+                    <input type="email" id="inqEmail" name="email" placeholder="name@example.com" required />
                 </div>
-                <div class="col-md-2">
-                    <button type="submit" class="btn-ej-primary w-100" style="height: 42px;">CHECK</button>
-                </div>
+                <button type="submit" class="btn-ej-primary">Find booking</button>
             </form>
         </div>
     </div>
 </section>
 
-<!-- ==================== 3. FEATURED ROUTES ==================== -->
 <section class="container mt-5">
     <div class="d-flex justify-content-between align-items-end mb-3">
         <div>
-            <span class="ej-section-pill mono">FEATURED ROUTES</span>
-            <h2 class="ej-section-title mb-0">Popular Destinations from Egypt</h2>
-            <p class="small text-muted mb-0">Direct and flagship connections curated for the winter 2026 schedule.</p>
+            <h2 class="ej-section-title mb-0">Routes from Egypt</h2>
+            <p class="small text-muted mb-0">Winter 2026 schedule</p>
         </div>
-        <a asp-controller="Reservation" asp-action="Search" class="ej-see-all text-decoration-none">
-            View Schedule <i class="bi bi-chevron-right ms-1"></i>
-        </a>
+        <a asp-controller="Reservation" asp-action="Search" class="ej-see-all text-decoration-none">See all flights</a>
     </div>
 
-    <div class="row g-3">
-        <!-- Route 1 -->
-        <div class="col-md-4">
-            <article class="ej-route-card">
-                <div class="ej-route-top">
-                    <span class="badge-status-ok mono">NON-STOP</span>
-                    <span class="mono small text-muted">EJ-101</span>
-                </div>
-                <div class="ej-route-airports">
-                    <div>
-                        <span class="iata-code">HBE</span>
-                        <small class="d-block text-muted">Alexandria</small>
-                    </div>
-                    <i class="bi bi-airplane ej-route-plane"></i>
-                    <div class="text-end">
-                        <span class="iata-code">NRT</span>
-                        <small class="d-block text-muted">Tokyo</small>
-                    </div>
-                </div>
-                <div class="ej-route-footer">
-                    <div>
-                        <span class="ej-field-label mb-0">ECONOMY FROM</span>
-                        <strong class="mono fs-5">$640</strong>
-                    </div>
-                    <a asp-controller="Reservation" asp-action="Search" asp-route-origin="HBE" asp-route-destination="NRT"
-                       class="btn-ej-primary text-decoration-none py-2 px-3">Book Now</a>
-                </div>
-            </article>
-        </div>
-
-        <!-- Route 2 -->
-        <div class="col-md-4">
-            <article class="ej-route-card">
-                <div class="ej-route-top">
-                    <span class="badge-status-ok mono">DAILY</span>
-                    <span class="mono small text-muted">EJ-204</span>
-                </div>
-                <div class="ej-route-airports">
-                    <div>
-                        <span class="iata-code">CAI</span>
-                        <small class="d-block text-muted">Cairo</small>
-                    </div>
-                    <i class="bi bi-airplane ej-route-plane"></i>
-                    <div class="text-end">
-                        <span class="iata-code">DXB</span>
-                        <small class="d-block text-muted">Dubai</small>
-                    </div>
-                </div>
-                <div class="ej-route-footer">
-                    <div>
-                        <span class="ej-field-label mb-0">ECONOMY FROM</span>
-                        <strong class="mono fs-5">$240</strong>
-                    </div>
-                    <a asp-controller="Reservation" asp-action="Search" asp-route-origin="CAI" asp-route-destination="DXB"
-                       class="btn-ej-primary text-decoration-none py-2 px-3">Book Now</a>
-                </div>
-            </article>
-        </div>
-
-        <!-- Route 3 -->
-        <div class="col-md-4">
-            <article class="ej-route-card">
-                <div class="ej-route-top">
-                    <span class="badge-status-warn mono">FLAGSHIP</span>
-                    <span class="mono small text-muted">EJ-308</span>
-                </div>
-                <div class="ej-route-airports">
-                    <div>
-                        <span class="iata-code">CAI</span>
-                        <small class="d-block text-muted">Cairo</small>
-                    </div>
-                    <i class="bi bi-airplane ej-route-plane"></i>
-                    <div class="text-end">
-                        <span class="iata-code">LHR</span>
-                        <small class="d-block text-muted">London</small>
-                    </div>
-                </div>
-                <div class="ej-route-footer">
-                    <div>
-                        <span class="ej-field-label mb-0">ECONOMY FROM</span>
-                        <strong class="mono fs-5">$390</strong>
-                    </div>
-                    <a asp-controller="Reservation" asp-action="Search" asp-route-origin="CAI" asp-route-destination="LHR"
-                       class="btn-ej-primary text-decoration-none py-2 px-3">Book Now</a>
-                </div>
-            </article>
-        </div>
-    </div>
+    <ul class="route-board">
+        @foreach (var r in routes)
+        {
+            <li>
+                <a class="route-row" asp-controller="Reservation" asp-action="Search" asp-route-origin="@r.From" asp-route-destination="@r.To"
+                   aria-label="Search flights from @r.FromCity to @r.ToCity">
+                    <span class="route-codes">@r.From <i class="bi bi-airplane" aria-hidden="true"></i> @r.To</span>
+                    <span class="route-cities">@r.FromCity to @r.ToCity<small>@r.Note</small></span>
+                    <span class="route-flight">@r.Flight</span>
+                    <span class="route-price"><small>Economy from</small>$@r.Price</span>
+                </a>
+            </li>
+        }
+    </ul>
 </section>
 
-<!-- ==================== 4. COMPACT SERVICE STRIP ==================== -->
-<section class="container mt-4">
-    <div class="row g-3">
-        <div class="col-md-4">
-            <div class="ej-perk-card">
-                <i class="bi bi-grid-3x3-gap text-danger fs-5"></i>
-                <div>
-                    <strong class="d-block small">Live Cabin Seat Selection</strong>
-                    <span class="text-muted small">Pick your exact window or aisle seat with a 10-minute lock.</span>
-                </div>
-            </div>
+<section class="container mt-5 mb-5">
+    <dl class="service-list">
+        <div>
+            <dt>Choose your seat</dt>
+            <dd>Pick a window or aisle on the live cabin map. Your seat is held for 10 minutes.</dd>
         </div>
-        <div class="col-md-4">
-            <div class="ej-perk-card">
-                <i class="bi bi-award text-danger fs-5"></i>
-                <div>
-                    <strong class="d-block small">EJ Miles Rewards</strong>
-                    <span class="text-muted small">Earn miles automatically on every confirmed reservation.</span>
-                </div>
-            </div>
+        <div>
+            <dt>EJ Miles</dt>
+            <dd>Miles are added automatically to every confirmed booking.</dd>
         </div>
-        <div class="col-md-4">
-            <div class="ej-perk-card">
-                <i class="bi bi-headset text-danger fs-5"></i>
-                <div>
-                    <strong class="d-block small">24/7 Passenger Support</strong>
-                    <span class="text-muted small">Call <strong>19840</strong> or manage bookings anytime online.</span>
-                </div>
-            </div>
+        <div>
+            <dt>Support, 24/7</dt>
+            <dd>Call <strong>19840</strong> or manage your booking online.</dd>
         </div>
-    </div>
+    </dl>
 </section>
 
 @section Scripts {
     <script>
-        $(function() {
-            // Mode tabs (Book a Flight / Booking Inquiry)
-            $('.ej-pill-tab').on('click', function() {
-                const target = $(this).data('ej-tab');
-                $('.ej-pill-tab').removeClass('active');
-                $(this).addClass('active');
+        $(function () {
+            // Mode tabs
+            $('.ej-pill-tab').on('click', function () {
+                $('.ej-pill-tab').removeClass('active').attr('aria-selected', 'false');
+                $(this).addClass('active').attr('aria-selected', 'true');
                 $('.ej-tab-panel').addClass('d-none');
-                $('#' + target).removeClass('d-none');
+                $('#' + $(this).data('ej-tab')).removeClass('d-none');
             });
 
-            // Custom rounded airport dropdowns
-            $('.airport-opt').on('click', function() {
+            // Airport pickers
+            function setAirport(target, code, city) {
+                $('#' + target + 'Val').val(code);
+                $('#' + target + 'Code').text(code);
+                $('#' + target + 'Text').text(city);
+                $('.airport-opt[data-target="' + target + '"]')
+                    .removeClass('active')
+                    .filter(function () { return $(this).data('code') === code; })
+                    .addClass('active');
+            }
+            function current(target) {
+                return { code: $('#' + target + 'Val').val(), city: $('#' + target + 'Text').text() };
+            }
+            function swap() {
+                const o = current('homeOrigin'), d = current('homeDest');
+                setAirport('homeOrigin', d.code, d.city);
+                setAirport('homeDest', o.code, o.city);
+            }
+
+            $('.airport-opt').on('click', function () {
                 const target = $(this).data('target');
-                $('#' + target + 'Val').val($(this).data('code'));
-                $('#' + target + 'Code').text($(this).data('code'));
-                $('#' + target + 'Text').text($(this).data('text'));
-
-                $(this).closest('.dropdown-menu').find('.airport-opt').removeClass('active');
-                $(this).addClass('active');
+                const other = target === 'homeOrigin' ? 'homeDest' : 'homeOrigin';
+                const code = $(this).data('code');
+                // Choosing the airport already set in the other field swaps the two,
+                // so origin and destination can never match.
+                if ($('#' + other + 'Val').val() === code) { swap(); return; }
+                setAirport(target, code, $(this).data('city'));
             });
+            $('#swapAirports').on('click', swap);
+            $('#homeDate').on('click', function () { this.showPicker?.(); });
+
+            const fp = flatpickr('#homeDate', {
+                minDate: 'today',
+                dateFormat: 'Y-m-d',   // what the server receives
+                altInput: true,        // what the person sees
+                altFormat: 'D, d M Y',
+                disableMobile: true    // same themed calendar on phones
+            });
+            fp.altInput.id = 'homeDateVisible';
+            $('label[for="homeDate"]').attr('for', 'homeDateVisible');
         });
     </script>
 }

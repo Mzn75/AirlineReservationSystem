@@ -1,6 +1,8 @@
+using AirlineReservationSystem.Data;
 using AirlineReservationSystem.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 
 namespace AirlineReservationSystem.Controllers
@@ -8,10 +10,24 @@ namespace AirlineReservationSystem.Controllers
     [Authorize]
     public class HomeController : Controller
     {
-        [AllowAnonymous]
-        public IActionResult Index()
+        private readonly ApplicationDbContext _context;
+
+        public HomeController(ApplicationDbContext context)
         {
-            return View();
+            _context = context;
+        }
+        [AllowAnonymous]
+        public async Task<IActionResult> Index()
+        {
+            var vm = new IndexViewModel
+            {
+                Airports = await _context.Airports
+                    .AsNoTracking()
+                    .OrderBy(a => a.Name)
+                    .ToListAsync()
+            };
+
+            return View(vm);
         }
 
         public IActionResult Privacy()

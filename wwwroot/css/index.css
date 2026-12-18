@@ -1,66 +1,81 @@
-﻿/* ==================== SEARCH BAR CARD & HORIZONTAL GRID ==================== */
+﻿/* ==================== BOOKING FORM (inside .ej-booking-widget) ==================== */
 .search-bar {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-hairline);
-    border-radius: 14px;
-    padding: 1.15rem 1.25rem;
     display: grid;
-    grid-template-columns: 1.2fr 1.2fr 0.9fr auto;
-    gap: 0.9rem;
+    grid-template-columns: minmax(0, 1.2fr) 40px minmax(0, 1.2fr) minmax(0, 0.9fr) auto;
+    grid-template-areas: "origin swap dest date submit";
+    gap: 0.75rem;
     align-items: end;
-    margin-top: 1.5rem;
-    margin-bottom: 1.5rem;
-    box-shadow: 0 6px 20px rgba(18, 18, 18, 0.04);
 }
 
-    .search-bar .field {
-        min-width: 0;
+.field--origin {
+    grid-area: origin;
+}
+
+.field--dest {
+    grid-area: dest;
+}
+
+.field--date {
+    grid-area: date;
+}
+
+.search-bar .btn-ej-primary {
+    grid-area: submit;
+}
+
+.search-bar--inquiry {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-areas: none;
+}
+
+.search-bar .field {
+    min-width: 0;
+}
+
+.search-bar .field-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    margin-bottom: 0.35rem;
+}
+
+.search-bar .field input:not([type="hidden"]),
+.field-dropdown-btn {
+    width: 100%;
+    height: 42px;
+    padding: 0 0.75rem;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-hairline);
+    border-radius: 9px;
+    color: var(--ink-primary);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: start;
+    transition: border-color 0.15s ease;
+}
+
+    .search-bar .field input:not([type="hidden"]):hover,
+    .field-dropdown-btn:hover {
+        border-color: var(--ink-secondary);
     }
 
-        .search-bar .field label {
-            display: block;
-            font-size: 0.7rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--ink-secondary);
-            margin-bottom: 0.35rem;
-        }
+    .search-bar .field input:not([type="hidden"]):focus-visible,
+    .field-dropdown-btn:focus-visible,
+    .field-dropdown-btn[aria-expanded="true"] {
+        outline: 2px solid var(--accent-primary);
+        outline-offset: 2px;
+        border-color: var(--accent-primary);
+    }
 
-        .search-bar .field input[type="date"],
-        .field-dropdown-btn {
-            width: 100%;
-            height: 42px;
-            padding: 0 0.75rem;
-            background: var(--bg-canvas);
-            border: 1px solid var(--border-hairline);
-            border-radius: 9px;
-            color: var(--ink-primary);
-            font-family: var(--font-body);
-            font-size: 0.88rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            text-align: left;
-            transition: border-color 0.15s ease;
-        }
-
-        .search-bar .field input[type="date"] {
-            font-family: var(--font-mono);
-            font-size: 0.85rem;
-        }
-
-            .search-bar .field input[type="date"]:focus,
-            .field-dropdown-btn:hover,
-            .field-dropdown-btn[aria-expanded="true"] {
-                outline: none;
-                border-color: var(--accent-primary);
-            }
-
-.field-dropdown-btn::after {
-    margin-left: auto;
-}
+    .field-dropdown-btn::after {
+        margin-inline-start: auto;
+    }
 
 .search-bar .btn-ej-primary {
     height: 42px;
@@ -68,9 +83,32 @@
     white-space: nowrap;
 }
 
+.swap-btn {
+    grid-area: swap;
+    width: 40px;
+    height: 42px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 50%;
+    color: var(--ink-secondary);
+}
+
+    .swap-btn:hover {
+        color: var(--ink-primary);
+        border-color: var(--ink-secondary);
+    }
+
+    .swap-btn:focus-visible {
+        outline: 2px solid var(--accent-primary);
+        outline-offset: 2px;
+    }
+
 .iata-pill {
-    background: #121212;
-    color: #FFFFFF;
+    background: var(--ink-primary);
+    color: var(--bg-surface);
     font-size: 0.72rem;
     font-weight: 700;
     padding: 2px 7px;
@@ -79,17 +117,17 @@
 }
 
 .airport-menu {
+    --bs-dropdown-spacer: 0.4rem;
     width: 100%;
     min-width: 260px;
-    margin-top: 6px !important;
 }
 
-.airport-opt {
-    display: flex !important;
-    align-items: center;
-    gap: 0.65rem;
-    line-height: 1.2;
-}
+    .airport-menu .airport-opt {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        line-height: 1.2;
+    }
 
 .opt-code {
     background: var(--bg-subtle);
@@ -103,13 +141,13 @@
     text-align: center;
 }
 
-.airport-opt.active,
-.airport-opt:active {
-    background-color: var(--accent-tint) !important;
-    color: var(--ink-primary) !important;
+.airport-menu .airport-opt.active,
+.airport-menu .airport-opt:active {
+    background-color: var(--accent-tint);
+    color: var(--ink-primary);
 }
 
-    .airport-opt.active .opt-code {
+    .airport-menu .airport-opt.active .opt-code {
         background-color: var(--accent-primary);
         border-color: var(--accent-primary);
         color: #FFFFFF;
@@ -117,15 +155,141 @@
 
 @media (max-width: 991.98px) {
     .search-bar {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+        grid-template-areas:
+            "origin swap dest"
+            "date date submit";
     }
+
+    .search-bar--inquiry {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas: none;
+    }
+
+        .search-bar--inquiry .btn-ej-primary {
+            grid-column: 1 / -1;
+        }
 }
 
 @media (max-width: 575.98px) {
-    .search-bar {
+    .search-bar,
+    .search-bar--inquiry {
         grid-template-columns: 1fr;
     }
+
+    .search-bar {
+        grid-template-areas: "origin" "swap" "dest" "date" "submit";
+    }
+
+    /* Zero-height row: the swap button straddles the gap between the two airport fields */
+    .swap-btn {
+        justify-self: end;
+        width: 40px;
+        height: 40px;
+        margin-block: -20px;
+        margin-inline-end: 1rem;
+        position: relative;
+        z-index: 2;
+        box-shadow: 0 0 0 3px var(--bg-surface);
+    }
 }
+
+/* ==================== ROUTE BOARD ==================== */
+.route-board {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border-hairline);
+}
+
+    .route-board li {
+        border-bottom: 1px solid var(--border-hairline);
+    }
+
+.route-row {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr) 5rem 8rem;
+    gap: 1rem;
+    align-items: center;
+    padding: 1rem 0.5rem;
+    color: var(--ink-primary);
+    text-decoration: none;
+}
+
+    .route-row:hover {
+        background: var(--accent-tint);
+    }
+
+    .route-row:focus-visible {
+        outline: 2px solid var(--accent-primary);
+        outline-offset: -2px;
+    }
+
+.route-codes {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+    .route-codes .bi {
+        display: inline-block;
+        margin-inline: 0.35rem;
+        font-size: 1rem;
+        color: var(--accent-primary);
+        transform: rotate(90deg);
+    }
+
+.route-cities small,
+.route-price small {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--ink-secondary);
+}
+
+.route-flight {
+    font-size: 0.85rem;
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.route-price {
+    text-align: end;
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 575.98px) {
+    .route-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.25rem 1rem;
+    }
+
+    .route-flight {
+        text-align: end;
+    }
+}
+
+/* ==================== SERVICES ==================== */
+.service-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1.5rem;
+    margin: 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-hairline);
+}
+
+    .service-list dt {
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .service-list dd {
+        margin: 0.2rem 0 0;
+        font-size: 0.9rem;
+        color: var(--ink-secondary);
+    }
 
 /* ==================== WORKSPACE 2-COLUMN GRID & CABIN MAP ==================== */
 .workspace {
@@ -169,4 +333,112 @@
     .workspace {
         grid-template-columns: 1fr;
     }
+}
+
+.search-bar input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0.55;
+    cursor: pointer;
+}
+
+    .search-bar input[type="date"]::-webkit-calendar-picker-indicator:hover {
+        opacity: 1;
+    }
+/* ==================== DATE PICKER (flatpickr) ==================== */
+.flatpickr-calendar {
+    font-family: var(--font-body);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(18, 18, 18, 0.12);
+    margin-top: 6px;
+}
+
+    /* remove the little speech-bubble arrow */
+    .flatpickr-calendar.arrowTop::before,
+    .flatpickr-calendar.arrowTop::after,
+    .flatpickr-calendar.arrowBottom::before,
+    .flatpickr-calendar.arrowBottom::after {
+        display: none;
+    }
+
+    /* month / year header */
+    .flatpickr-calendar .flatpickr-months .flatpickr-month,
+    .flatpickr-calendar .flatpickr-current-month,
+    .flatpickr-calendar .flatpickr-current-month .flatpickr-monthDropdown-months,
+    .flatpickr-calendar .flatpickr-current-month input.cur-year {
+        color: var(--ink-primary);
+        fill: var(--ink-primary);
+        font-weight: 600;
+    }
+
+        .flatpickr-calendar .flatpickr-current-month .flatpickr-monthDropdown-months {
+            background: transparent;
+        }
+
+            .flatpickr-calendar .flatpickr-current-month .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month {
+                background: var(--bg-surface);
+                color: var(--ink-primary);
+            }
+
+    /* prev / next arrows */
+    .flatpickr-calendar .flatpickr-prev-month svg,
+    .flatpickr-calendar .flatpickr-next-month svg {
+        fill: var(--ink-secondary);
+    }
+
+    .flatpickr-calendar .flatpickr-prev-month:hover svg,
+    .flatpickr-calendar .flatpickr-next-month:hover svg {
+        fill: var(--accent-primary);
+    }
+
+    /* weekday names */
+    .flatpickr-calendar span.flatpickr-weekday {
+        background: transparent;
+        color: var(--ink-secondary);
+        font-weight: 600;
+    }
+
+    /* day cells */
+    .flatpickr-calendar .flatpickr-day {
+        color: var(--ink-primary);
+        border-radius: 8px;
+        border-color: transparent;
+    }
+
+        .flatpickr-calendar .flatpickr-day:hover,
+        .flatpickr-calendar .flatpickr-day:focus {
+            background: var(--accent-tint);
+            border-color: var(--accent-tint);
+        }
+
+        .flatpickr-calendar .flatpickr-day.today:not(.selected) {
+            background: transparent;
+            border-color: var(--accent-primary);
+        }
+
+        .flatpickr-calendar .flatpickr-day.selected,
+        .flatpickr-calendar .flatpickr-day.selected:hover,
+        .flatpickr-calendar .flatpickr-day.selected:focus {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: #FFFFFF;
+        }
+
+        .flatpickr-calendar .flatpickr-day.prevMonthDay,
+        .flatpickr-calendar .flatpickr-day.nextMonthDay {
+            color: var(--ink-secondary);
+            opacity: 0.55;
+        }
+
+        .flatpickr-calendar .flatpickr-day.flatpickr-disabled,
+        .flatpickr-calendar .flatpickr-day.flatpickr-disabled:hover {
+            color: var(--ink-secondary);
+            background: transparent;
+            border-color: transparent;
+            opacity: 0.35;
+        }
+
+/* the visible text box (flatpickr's altInput) */
+.search-bar .field input.flatpickr-input {
+    cursor: pointer;
 }
