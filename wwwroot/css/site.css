@@ -217,3 +217,30 @@ input[type="password"]::-webkit-credentials-auto-fill-button {
             grid-template-columns: 1fr !important;
         }
 }
+
+/* Hidden on screen, shown only when printing a ticket */
+.ej-print-brand {
+    display: none;
+}
+
+@media print {
+    .ej-print-brand {
+        display: flex !important;
+        align-items: center;
+        gap: 0.6rem;
+        padding-bottom: 0.65rem;
+        margin-bottom: 0.85rem;
+        border-bottom: 1.5px solid #121212;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+        .ej-print-brand img {
+            display: block;
+            width: 32px;
+            height: 38px;
+            object-fit: contain;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+}
