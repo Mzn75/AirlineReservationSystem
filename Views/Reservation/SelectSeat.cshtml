@@ -18,6 +18,11 @@
         ? 0m
         : (myLockedSeat.CabinClass == CabinClass.Business ? f.BusinessPrice : f.EconomyPrice);
 
+    bool isPickingOutboundOfRoundTrip = Model.TripType == "roundtrip" && !Model.OutboundFlightId.HasValue;
+    bool isPickingReturnLeg = Model.OutboundFlightId.HasValue && Model.OutboundSeatId.HasValue;
+    decimal outboundFare = isPickingReturnLeg ? (Model.OutboundFare ?? 0m) : 0m;
+    decimal displayTotal = myLockedFare + outboundFare;
+
     var nowUtc = DateTime.UtcNow;
 }
 
@@ -30,9 +35,23 @@
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-                <a asp-controller="Reservation" asp-action="Search" class="ej-back-link text-decoration-none small">
+                <a asp-controller="Reservation"
+                   asp-action="Search"
+                   asp-route-tripType="@Model.TripType"
+                   asp-route-returnDate="@(Model.ReturnDate?.ToString("yyyy-MM-dd"))"
+                   asp-route-outboundFlightId="@Model.OutboundFlightId"
+                   asp-route-outboundSeatId="@Model.OutboundSeatId"
+                   class="ej-back-link text-decoration-none small">
                     <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Back to flights
                 </a>
+                @if (isPickingOutboundOfRoundTrip)
+                {
+                    <span class="ej-kicker mono d-block mt-2">STEP 1 OF 2 • OUTBOUND FLIGHT</span>
+                }
+                else if (isPickingReturnLeg)
+                {
+                    <span class="ej-kicker mono d-block mt-2">STEP 2 OF 2 • RETURN FLIGHT</span>
+                }
                 <h1 class="ej-seat-title mb-0 mt-1">
                     <span class="mono">@f.OriginAirport.IataCode</span>
                     <i class="bi bi-airplane mx-2 ej-route-icon" aria-hidden="true"></i>
@@ -66,7 +85,9 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div>
                     <span class="ej-kicker mono">CABIN CONFIGURATION</span>
-                    <h2 class="ej-panel-title mb-0">Choose your seat</h2>
+                    <h2 class="ej-panel-title mb-0">
+                        @(isPickingReturnLeg ? "Choose your return seat" : "Choose your seat")
+                    </h2>
                 </div>
                 <span class="small text-muted">2–2 layout • Click any open seat to hold it</span>
             </div>
@@ -170,11 +191,25 @@
         <!-- Right: Selection Summary & Passenger Checkout Form -->
         <aside class="ej-summary-card">
             <span class="ej-kicker mono">RESERVATION SUMMARY</span>
-            <h2 class="ej-panel-title mb-3">Passenger details</h2>
+            <h2 class="ej-panel-title mb-3">
+                @(isPickingOutboundOfRoundTrip ? "Outbound leg" : "Passenger details")
+            </h2>
+
+            @if (isPickingReturnLeg)
+            {
+                <div class="ej-selected-box mb-3">
+                    <span class="ej-kicker mono d-block">OUTBOUND LEG LOCKED</span>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="mono fw-bold">@Model.OutboundFlightNumber</span>
+                        <span class="mono fw-bold">Seat @Model.OutboundSeatNumber</span>
+                    </div>
+                    <small class="text-muted d-block mt-1">Fare: $@outboundFare.ToString("N0")</small>
+                </div>
+            }
 
             <div class="ej-selected-box mb-3" id="selectedSeatSummary">
                 <div class="d-flex justify-content-between align-items-center">
-                    <span class="small text-muted">Selected Seat</span>
+                    <span class="small text-muted">@(isPickingReturnLeg ? "Return Seat" : "Selected Seat")</span>
                     <span class="mono fw-bold fs-5" id="summarySeatNo">@(myLockedSeat?.SeatNumber ?? "—")</span>
                 </div>
                 <div class="d-flex justify-content-between align-items-center mt-1">
@@ -182,15 +217,17 @@
                     <span class="fw-semibold" id="summaryCabin">@(myLockedSeat?.CabinClass.ToString() ?? "None")</span>
                 </div>
                 <div class="d-flex justify-content-between align-items-center mt-2 pt-2 ej-summary-divider">
-                    <span class="small fw-semibold">Total Fare</span>
+                    <span class="small fw-semibold">@(isPickingReturnLeg ? "Combined Total" : "Total Fare")</span>
                     <span class="mono fw-bold fs-4 ej-price-accent" id="summaryPrice">
-                        @(myLockedSeat != null ? $"${myLockedFare:N0}" : "$0")
+                        $@(displayTotal.ToString("N0"))
                     </span>
                 </div>
                 <small class="d-block text-muted mt-2" id="summaryHint">
                     @if (myLockedSeat != null)
                     {
-                        @("Your seat is locked. Complete details below before the timer hits 00:00.")
+                        @(isPickingOutboundOfRoundTrip
+                            ? "Your outbound seat is locked. Continue to choose your return flight."
+                            : "Your seat is locked. Complete details below before the timer hits 00:00.")
                     }
                     else
                     {
@@ -199,28 +236,57 @@
                 </small>
             </div>
 
-            <form asp-controller="Reservation" asp-action="ConfirmBooking" method="post" id="confirmBookingForm">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="FlightId" value="@f.Id" />
-                <input type="hidden" name="SeatId" id="selectedSeatId" value="@(myLockedSeat?.Id.ToString() ?? "")" />
+            @if (isPickingOutboundOfRoundTrip)
+            {
+                <form asp-controller="Reservation" asp-action="ChooseReturnFlight" method="post" id="confirmBookingForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="outboundFlightId" value="@f.Id" />
+                    <input type="hidden" name="outboundSeatId" id="selectedSeatId" value="@(myLockedSeat?.Id.ToString() ?? "")" />
+                    <input type="hidden" name="returnDate" value="@(Model.ReturnDate?.ToString("yyyy-MM-dd") ?? "")" />
 
-                <div class="mb-3">
-                    <label class="ej-form-label" for="passengerName">Passenger full name</label>
-                    <input type="text" class="ej-form-input" id="passengerName" name="PassengerName" placeholder="Leave blank to use account name" autocomplete="name" />
-                </div>
+                    <button type="submit"
+                            class="btn-ej-primary w-100 ej-confirm-btn"
+                            id="confirmBookingBtn"
+                        @(myLockedSeat == null ? "disabled" : "")>
+                        Continue to Return Flight <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                    </button>
+                </form>
+            }
+            else
+            {
+                <form asp-controller="Reservation" asp-action="ConfirmBooking" method="post" id="confirmBookingForm">
+                    @Html.AntiForgeryToken()
+                    @if (isPickingReturnLeg)
+                    {
+                        <input type="hidden" name="FlightId" value="@Model.OutboundFlightId" />
+                        <input type="hidden" name="SeatId" value="@Model.OutboundSeatId" />
+                        <input type="hidden" name="ReturnFlightId" value="@f.Id" />
+                        <input type="hidden" name="ReturnSeatId" id="selectedSeatId" value="@(myLockedSeat?.Id.ToString() ?? "")" />
+                    }
+                    else
+                    {
+                        <input type="hidden" name="FlightId" value="@f.Id" />
+                        <input type="hidden" name="SeatId" id="selectedSeatId" value="@(myLockedSeat?.Id.ToString() ?? "")" />
+                    }
 
-                <div class="mb-3">
-                    <label class="ej-form-label" for="passportNumber">Passport number</label>
-                    <input type="text" class="ej-form-input text-uppercase mono" id="passportNumber" name="PassportNumber" placeholder="Leave blank to use account passport" autocomplete="off" />
-                </div>
+                    <div class="mb-3">
+                        <label class="ej-form-label" for="passengerName">Passenger full name</label>
+                        <input type="text" class="ej-form-input" id="passengerName" name="PassengerName" placeholder="Leave blank to use account name" autocomplete="name" />
+                    </div>
 
-                <button type="submit"
-                        class="btn-ej-primary w-100 ej-confirm-btn"
-                        id="confirmBookingBtn"
-                    @(myLockedSeat == null ? "disabled" : "")>
-                    Confirm &amp; Issue Ticket
-                </button>
-            </form>
+                    <div class="mb-3">
+                        <label class="ej-form-label" for="passportNumber">Passport number</label>
+                        <input type="text" class="ej-form-input text-uppercase mono" id="passportNumber" name="PassportNumber" placeholder="Leave blank to use account passport" autocomplete="off" />
+                    </div>
+
+                    <button type="submit"
+                            class="btn-ej-primary w-100 ej-confirm-btn"
+                            id="confirmBookingBtn"
+                        @(myLockedSeat == null ? "disabled" : "")>
+                        @(isPickingReturnLeg ? "Confirm Round-Trip & Issue Tickets" : "Confirm & Issue Ticket")
+                    </button>
+                </form>
+            }
 
             <div class="ej-summary-note mt-3">
                 <i class="bi bi-shield-check me-1" aria-hidden="true"></i>
@@ -236,6 +302,8 @@
             const flightId = @f.Id;
             const businessPrice = @f.BusinessPrice.ToString(System.Globalization.CultureInfo.InvariantCulture);
             const economyPrice = @f.EconomyPrice.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            const outboundFare = @outboundFare.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            const isOutboundStep = @(isPickingOutboundOfRoundTrip ? "true" : "false");
             const lockUrl = '@Url.Action("LockSeat", "Reservation")';
             const token = $('#confirmBookingForm input[name="__RequestVerificationToken"]').val();
 
@@ -293,7 +361,6 @@
                     success: function (res) {
                         if (!res || !res.ok) return;
 
-                        // Restore previous "mine" seat visual
                         $('.ej-seat-btn.seat-mine').each(function () {
                             const $prev = $(this);
                             const prevCabin = $prev.data('cabin');
@@ -301,15 +368,20 @@
                                  .addClass(prevCabin === 'Business' ? 'seat-business' : 'seat-available');
                         });
 
-                        // Highlight newly locked seat
                         $btn.removeClass('seat-available seat-business').addClass('seat-mine');
 
                         const fare = res.cabin === 'Business' ? businessPrice : economyPrice;
+                        const total = fare + outboundFare;
+
                         $('#selectedSeatId').val(res.seatId);
                         $('#summarySeatNo').text(res.seatNumber);
                         $('#summaryCabin').text(res.cabin);
-                        $('#summaryPrice').text('$' + Number(fare).toLocaleString());
-                        $('#summaryHint').text('Seat ' + res.seatNumber + ' is locked for you. Complete details to issue your ticket.');
+                        $('#summaryPrice').text('$' + Number(total).toLocaleString());
+                        $('#summaryHint').text(
+                            isOutboundStep
+                                ? 'Seat ' + res.seatNumber + ' is locked. Continue to choose your return flight.'
+                                : 'Seat ' + res.seatNumber + ' is locked for you. Complete details to issue your ticket.'
+                        );
                         $('#confirmBookingBtn').prop('disabled', false);
 
                         startCountdown(res.expiresAtUtc);

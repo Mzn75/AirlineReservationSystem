@@ -1,6 +1,6 @@
 ﻿@model AirlineReservationSystem.Models.ViewModels.IndexViewModel
 @{
-    Layout = "_PublicLayout";
+    Layout = "_Layout";
     ViewData["Title"] = "Egypt to Japan & Beyond";
 
     var origin = Model.Airports.FirstOrDefault(a => a.IataCode == "HBE") ?? Model.Airports.FirstOrDefault();
@@ -9,6 +9,11 @@
                ?? origin;
 
     var defaultDate = DateTime.Today.AddDays(7).ToString("yyyy-MM-dd");
+    var defaultReturnDate = DateTime.Today.AddDays(14).ToString("yyyy-MM-dd");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/index.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
 }
 
 <section class="ej-hero">
@@ -36,71 +41,91 @@
         </div>
 
         <div id="bookPanel" class="ej-tab-panel" role="tabpanel" aria-labelledby="bookTab">
-            <form asp-controller="Reservation" asp-action="Search" method="get" class="search-bar">
-                <div class="field field--origin dropdown">
-                    <span class="field-label" id="homeOriginLabel">From</span>
-                    <input type="hidden" name="origin" id="homeOriginVal" value="@origin?.IataCode" />
-                    <button class="field-dropdown-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="homeOriginLabel homeOriginText">
-                        <span class="iata-pill mono" id="homeOriginCode">@origin?.IataCode</span>
-                        <span class="text-truncate" id="homeOriginText">@origin?.City</span>
+            <form asp-controller="Reservation" asp-action="Search" method="get">
+                <!-- Themed Segmented Trip-Type Toggle -->
+                <div class="d-flex justify-content-center mb-3">
+                    <div class="ej-trip-toggle" role="radiogroup" aria-label="Trip type">
+                        <input type="radio" name="tripType" id="homeTripOneway" value="oneway" checked />
+                        <label for="homeTripOneway">One-way</label>
+
+                        <input type="radio" name="tripType" id="homeTripRound" value="roundtrip" />
+                        <label for="homeTripRound">Round-trip</label>
+                    </div>
+                </div>
+
+                <div class="search-bar" id="homeSearchBar">
+                    <div class="field field--origin dropdown">
+                        <span class="field-label" id="homeOriginLabel">From</span>
+                        <input type="hidden" name="origin" id="homeOriginVal" value="@origin?.IataCode" />
+                        <button class="field-dropdown-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="homeOriginLabel homeOriginText">
+                            <span class="iata-pill mono" id="homeOriginCode">@origin?.IataCode</span>
+                            <span class="text-truncate" id="homeOriginText">@origin?.City</span>
+                        </button>
+                        <ul class="dropdown-menu airport-menu shadow-sm">
+                            @foreach (var airport in Model.Airports)
+                            {
+                                <li>
+                                    <button type="button"
+                                            class="dropdown-item airport-opt@(airport.IataCode == origin?.IataCode ? " active" : "")"
+                                            data-target="homeOrigin"
+                                            data-code="@airport.IataCode"
+                                            data-city="@airport.City">
+                                        <span class="opt-code mono">@airport.IataCode</span>
+                                        <span>
+                                            <strong class="d-block">@airport.City</strong>
+                                            <small class="text-muted">@airport.Name</small>
+                                        </span>
+                                    </button>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+
+                    <button type="button" class="swap-btn" id="swapAirports" aria-label="Swap origin and destination">
+                        <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
                     </button>
-                    <ul class="dropdown-menu airport-menu shadow-sm">
-                        @foreach (var airport in Model.Airports)
-                        {
-                            <li>
-                                <button type="button"
-                                        class="dropdown-item airport-opt@(airport.IataCode == origin?.IataCode ? " active" : "")"
-                                        data-target="homeOrigin"
-                                        data-code="@airport.IataCode"
-                                        data-city="@airport.City">
-                                    <span class="opt-code mono">@airport.IataCode</span>
-                                    <span>
-                                        <strong class="d-block">@airport.City</strong>
-                                        <small class="text-muted">@airport.Name</small>
-                                    </span>
-                                </button>
-                            </li>
-                        }
-                    </ul>
+
+                    <div class="field field--dest dropdown">
+                        <span class="field-label" id="homeDestLabel">To</span>
+                        <input type="hidden" name="destination" id="homeDestVal" value="@dest?.IataCode" />
+                        <button class="field-dropdown-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="homeDestLabel homeDestText">
+                            <span class="iata-pill mono" id="homeDestCode">@dest?.IataCode</span>
+                            <span class="text-truncate" id="homeDestText">@dest?.City</span>
+                        </button>
+                        <ul class="dropdown-menu airport-menu shadow-sm">
+                            @foreach (var airport in Model.Airports)
+                            {
+                                <li>
+                                    <button type="button"
+                                            class="dropdown-item airport-opt@(airport.IataCode == dest?.IataCode ? " active" : "")"
+                                            data-target="homeDest"
+                                            data-code="@airport.IataCode"
+                                            data-city="@airport.City">
+                                        <span class="opt-code mono">@airport.IataCode</span>
+                                        <span>
+                                            <strong class="d-block">@airport.City</strong>
+                                            <small class="text-muted">@airport.Name</small>
+                                        </span>
+                                    </button>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+
+                    <div class="ej-dates-wrap" id="homeDatesWrap">
+                        <div class="field field--date">
+                            <label class="field-label" for="homeDate">Departure</label>
+                            <input type="text" id="homeDate" name="departureDate" value="@defaultDate" autocomplete="off" />
+                        </div>
+
+                        <div class="field field--date d-none" id="homeReturnDateField">
+                            <label class="field-label" for="homeReturnDate">Return</label>
+                            <input type="text" id="homeReturnDate" name="returnDate" value="@defaultReturnDate" autocomplete="off" disabled />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-ej-primary">Search flights</button>
                 </div>
-
-                <button type="button" class="swap-btn" id="swapAirports" aria-label="Swap origin and destination">
-                    <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
-                </button>
-
-                <div class="field field--dest dropdown">
-                    <span class="field-label" id="homeDestLabel">To</span>
-                    <input type="hidden" name="destination" id="homeDestVal" value="@dest?.IataCode" />
-                    <button class="field-dropdown-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="homeDestLabel homeDestText">
-                        <span class="iata-pill mono" id="homeDestCode">@dest?.IataCode</span>
-                        <span class="text-truncate" id="homeDestText">@dest?.City</span>
-                    </button>
-                    <ul class="dropdown-menu airport-menu shadow-sm">
-                        @foreach (var airport in Model.Airports)
-                        {
-                            <li>
-                                <button type="button"
-                                        class="dropdown-item airport-opt@(airport.IataCode == dest?.IataCode ? " active" : "")"
-                                        data-target="homeDest"
-                                        data-code="@airport.IataCode"
-                                        data-city="@airport.City">
-                                    <span class="opt-code mono">@airport.IataCode</span>
-                                    <span>
-                                        <strong class="d-block">@airport.City</strong>
-                                        <small class="text-muted">@airport.Name</small>
-                                    </span>
-                                </button>
-                            </li>
-                        }
-                    </ul>
-                </div>
-
-                <div class="field field--date">
-                    <label class="field-label" for="homeDate">Departure date</label>
-                    <input type="text" id="homeDate" name="departureDate" value="@defaultDate" autocomplete="off" />
-                </div>
-
-                <button type="submit" class="btn-ej-primary">Search flights</button>
             </form>
         </div>
 
@@ -175,17 +200,41 @@
                 setAirport(target, code, $(this).data('city'));
             });
             $('#swapAirports').on('click', swap);
-            $('#homeDate').on('click', function () { this.showPicker?.(); });
 
             const fp = flatpickr('#homeDate', {
                 minDate: 'today',
                 dateFormat: 'Y-m-d',
                 altInput: true,
                 altFormat: 'D, d M Y',
-                disableMobile: true
+                disableMobile: true,
+                onChange: function (selectedDates) {
+                    if (selectedDates[0]) {
+                        fpRet.set('minDate', selectedDates[0]);
+                    }
+                }
             });
             fp.altInput.id = 'homeDateVisible';
             $('label[for="homeDate"]').attr('for', 'homeDateVisible');
+
+            const fpRet = flatpickr('#homeReturnDate', {
+                minDate: 'today',
+                dateFormat: 'Y-m-d',
+                altInput: true,
+                altFormat: 'D, d M Y',
+                disableMobile: true
+            });
+            fpRet.altInput.id = 'homeReturnDateVisible';
+            $('label[for="homeReturnDate"]').attr('for', 'homeReturnDateVisible');
+
+            // Round-trip toggle
+            $('input[name="tripType"]').on('change', function () {
+                const isRound = $(this).val() === 'roundtrip';
+                $('#homeSearchBar').toggleClass('is-roundtrip', isRound);
+                $('#homeDatesWrap').toggleClass('is-roundtrip', isRound);
+                $('#homeReturnDateField').toggleClass('d-none', !isRound);
+                $('#homeReturnDate').prop('disabled', !isRound);
+                $(fpRet.altInput).prop('disabled', !isRound);
+            });
         });
     </script>
 }

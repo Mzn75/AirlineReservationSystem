@@ -16,11 +16,17 @@
     <!-- Bootstrap 5 Grid/Utilities + Icons + SweetAlert2 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/publicLayout.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/index.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
@@ -40,7 +46,13 @@
             </div>
 
             <div class="d-flex align-items-center gap-3">
-                @if (!isAdmin)
+                @if (isAdmin)
+                {
+                    <span class="ej-admin-tag">
+                        <i class="bi bi-shield-check me-1"></i> EJUST Air Operations Portal
+                    </span>
+                }
+                else if (User.Identity?.IsAuthenticated == true)
                 {
                     <span class="ej-miles-tag">
                         <i class="bi bi-award-fill me-1"></i> @(ViewBag.LoyaltyPoints ?? 0) EJ Miles
@@ -48,9 +60,7 @@
                 }
                 else
                 {
-                    <span class="ej-admin-tag">
-                        <i class="bi bi-shield-check me-1"></i> Airline Operations Portal
-                    </span>
+                    <span class="ej-guest-tag mono">GUEST PORTAL</span>
                 }
             </div>
         </div>

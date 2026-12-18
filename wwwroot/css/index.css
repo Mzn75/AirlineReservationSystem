@@ -195,6 +195,59 @@
     }
 }
 
+.ej-hero {
+    position: relative;
+    overflow: hidden;
+    min-height: 430px;
+    padding: 5.5rem 0 7.5rem;
+    background-color: #121212;
+    display: flex;
+    align-items: center;
+}
+
+    /* Aircraft photo layer */
+    .ej-hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: url('/images/plane.jpeg') center 48% / cover no-repeat;
+        opacity: 0.45;
+        filter: saturate(0.82) contrast(1.06) brightness(0.88);
+        transform: scale(1.02);
+        z-index: 0;
+    }
+
+    /* Directional scrim: darker top & bottom for Syne headline readability, clearer band across the aircraft */
+    .ej-hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient( 180deg, rgba(18, 18, 18, 0.78) 0%, rgba(18, 18, 18, 0.32) 45%, rgba(18, 18, 18, 0.58) 78%, rgba(18, 18, 18, 0.92) 100% ), radial-gradient(circle at 50% 35%, rgba(18, 18, 18, 0.12), rgba(18, 18, 18, 0.52) 80%);
+        z-index: 1;
+    }
+
+/* Keep headline crisp over the sky */
+.ej-hero-title {
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+}
+
+.ej-hero-sub {
+    color: rgba(246, 245, 241, 0.92);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Subtle horizontal framing on smaller screens */
+@media (max-width: 767.98px) {
+    .ej-hero {
+        min-height: 360px;
+        padding: 4rem 0 6.5rem;
+    }
+
+        .ej-hero::before {
+            background-position: 62% 50%;
+        }
+}
+
 /* ==================== ROUTE BOARD ==================== */
 .route-board {
     list-style: none;

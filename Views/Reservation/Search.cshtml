@@ -1,6 +1,6 @@
 ﻿@model AirlineReservationSystem.Models.ViewModels.FlightSearchViewModel
 @{
-    Layout = "_PublicLayout";
+    Layout = "_Layout";
     ViewData["Title"] = "Explore Flights";
 
     var selectedOrigin = !string.IsNullOrWhiteSpace(Model.Origin)
@@ -12,6 +12,10 @@
         : null;
 
     var dateVal = Model.DepartureDate?.ToString("yyyy-MM-dd") ?? "";
+    var returnDateVal = Model.ReturnDate?.ToString("yyyy-MM-dd") ?? "";
+    bool isRoundTrip = string.Equals(Model.TripType, "roundtrip", StringComparison.OrdinalIgnoreCase);
+    bool pickingReturn = Model.OutboundFlightId.HasValue && Model.OutboundSeatId.HasValue;
+    bool showRoundTripDates = isRoundTrip && !pickingReturn;
 }
 
 @section Styles {
@@ -23,7 +27,7 @@
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
             <div>
-                <span class="ej-search-kicker mono">FLIGHT DISCOVERY</span>
+                <span class="ej-search-kicker mono">@(pickingReturn ? "STEP 2 OF 2 • RETURN FLIGHT" : "FLIGHT DISCOVERY")</span>
                 <h1 class="ej-search-title mb-0">
                     @if (selectedOrigin != null && selectedDest != null)
                     {
@@ -42,112 +46,147 @@
 
         <!-- Inline Filter Bar -->
         <div class="ej-booking-widget">
-            <form asp-controller="Reservation" asp-action="Search" method="get" class="search-bar">
-                <!-- Origin -->
-                <div class="field field--origin dropdown">
-                    <span class="field-label" id="searchOriginLabel">From</span>
-                    <input type="hidden" name="origin" id="searchOriginVal" value="@(selectedOrigin?.IataCode ?? "")" />
-                    <button class="field-dropdown-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="searchOriginLabel searchOriginText">
-                        <span class="iata-pill mono" id="searchOriginCode">@(selectedOrigin?.IataCode ?? "ALL")</span>
-                        <span class="text-truncate" id="searchOriginText">@(selectedOrigin?.City ?? "Any origin")</span>
-                    </button>
-                    <ul class="dropdown-menu airport-menu shadow-sm">
-                        <li>
-                            <button type="button"
-                                    class="dropdown-item airport-opt@(selectedOrigin == null ? " active" : "")"
-                                    data-target="searchOrigin"
-                                    data-code=""
-                                    data-display-code="ALL"
-                                    data-city="Any origin">
-                                <span class="opt-code mono">ALL</span>
-                                <span>
-                                    <strong class="d-block">Any origin</strong>
-                                    <small class="text-muted">Show all departures</small>
-                                </span>
-                            </button>
-                        </li>
-                        @foreach (var airport in Model.Airports)
-                        {
+            <form asp-controller="Reservation" asp-action="Search" method="get">
+                @if (pickingReturn)
+                {
+                    <input type="hidden" name="tripType" value="roundtrip" />
+                    <input type="hidden" name="outboundFlightId" value="@Model.OutboundFlightId" />
+                    <input type="hidden" name="outboundSeatId" value="@Model.OutboundSeatId" />
+                }
+                else
+                {
+                    <div class="d-flex justify-content-center mb-3">
+                        <div class="ej-trip-toggle" role="radiogroup" aria-label="Trip type">
+                            <input type="radio" name="tripType" id="searchTripOneway" value="oneway" @(!isRoundTrip ? "checked" : "") />
+                            <label for="searchTripOneway">One-way</label>
+
+                            <input type="radio" name="tripType" id="searchTripRound" value="roundtrip" @(isRoundTrip ? "checked" : "") />
+                            <label for="searchTripRound">Round-trip</label>
+                        </div>
+                    </div>
+                }
+
+                <div class="search-bar@(showRoundTripDates ? " is-roundtrip" : "")" id="searchBar">
+                    <!-- Origin -->
+                    <div class="field field--origin dropdown">
+                        <span class="field-label" id="searchOriginLabel">From</span>
+                        <input type="hidden" name="origin" id="searchOriginVal" value="@(selectedOrigin?.IataCode ?? "")" />
+                        <button class="field-dropdown-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="searchOriginLabel searchOriginText">
+                            <span class="iata-pill mono" id="searchOriginCode">@(selectedOrigin?.IataCode ?? "ALL")</span>
+                            <span class="text-truncate" id="searchOriginText">@(selectedOrigin?.City ?? "Any origin")</span>
+                        </button>
+                        <ul class="dropdown-menu airport-menu shadow-sm">
                             <li>
                                 <button type="button"
-                                        class="dropdown-item airport-opt@(selectedOrigin?.IataCode == airport.IataCode ? " active" : "")"
+                                        class="dropdown-item airport-opt@(selectedOrigin == null ? " active" : "")"
                                         data-target="searchOrigin"
-                                        data-code="@airport.IataCode"
-                                        data-display-code="@airport.IataCode"
-                                        data-city="@airport.City">
-                                    <span class="opt-code mono">@airport.IataCode</span>
+                                        data-code=""
+                                        data-display-code="ALL"
+                                        data-city="Any origin">
+                                    <span class="opt-code mono">ALL</span>
                                     <span>
-                                        <strong class="d-block">@airport.City</strong>
-                                        <small class="text-muted">@airport.Name</small>
+                                        <strong class="d-block">Any origin</strong>
+                                        <small class="text-muted">Show all departures</small>
                                     </span>
                                 </button>
                             </li>
-                        }
-                    </ul>
-                </div>
+                            @foreach (var airport in Model.Airports)
+                            {
+                                <li>
+                                    <button type="button"
+                                            class="dropdown-item airport-opt@(selectedOrigin?.IataCode == airport.IataCode ? " active" : "")"
+                                            data-target="searchOrigin"
+                                            data-code="@airport.IataCode"
+                                            data-display-code="@airport.IataCode"
+                                            data-city="@airport.City">
+                                        <span class="opt-code mono">@airport.IataCode</span>
+                                        <span>
+                                            <strong class="d-block">@airport.City</strong>
+                                            <small class="text-muted">@airport.Name</small>
+                                        </span>
+                                    </button>
+                                </li>
+                            }
+                        </ul>
+                    </div>
 
-                <!-- Swap -->
-                <button type="button" class="swap-btn" id="swapSearchAirports" aria-label="Swap origin and destination">
-                    <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
-                </button>
-
-                <!-- Destination -->
-                <div class="field field--dest dropdown">
-                    <span class="field-label" id="searchDestLabel">To</span>
-                    <input type="hidden" name="destination" id="searchDestVal" value="@(selectedDest?.IataCode ?? "")" />
-                    <button class="field-dropdown-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="searchDestLabel searchDestText">
-                        <span class="iata-pill mono" id="searchDestCode">@(selectedDest?.IataCode ?? "ALL")</span>
-                        <span class="text-truncate" id="searchDestText">@(selectedDest?.City ?? "Any destination")</span>
+                    <!-- Swap -->
+                    <button type="button" class="swap-btn" id="swapSearchAirports" aria-label="Swap origin and destination">
+                        <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
                     </button>
-                    <ul class="dropdown-menu airport-menu shadow-sm">
-                        <li>
-                            <button type="button"
-                                    class="dropdown-item airport-opt@(selectedDest == null ? " active" : "")"
-                                    data-target="searchDest"
-                                    data-code=""
-                                    data-display-code="ALL"
-                                    data-city="Any destination">
-                                <span class="opt-code mono">ALL</span>
-                                <span>
-                                    <strong class="d-block">Any destination</strong>
-                                    <small class="text-muted">Show all arrivals</small>
-                                </span>
-                            </button>
-                        </li>
-                        @foreach (var airport in Model.Airports)
-                        {
+
+                    <!-- Destination -->
+                    <div class="field field--dest dropdown">
+                        <span class="field-label" id="searchDestLabel">To</span>
+                        <input type="hidden" name="destination" id="searchDestVal" value="@(selectedDest?.IataCode ?? "")" />
+                        <button class="field-dropdown-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="searchDestLabel searchDestText">
+                            <span class="iata-pill mono" id="searchDestCode">@(selectedDest?.IataCode ?? "ALL")</span>
+                            <span class="text-truncate" id="searchDestText">@(selectedDest?.City ?? "Any destination")</span>
+                        </button>
+                        <ul class="dropdown-menu airport-menu shadow-sm">
                             <li>
                                 <button type="button"
-                                        class="dropdown-item airport-opt@(selectedDest?.IataCode == airport.IataCode ? " active" : "")"
+                                        class="dropdown-item airport-opt@(selectedDest == null ? " active" : "")"
                                         data-target="searchDest"
-                                        data-code="@airport.IataCode"
-                                        data-display-code="@airport.IataCode"
-                                        data-city="@airport.City">
-                                    <span class="opt-code mono">@airport.IataCode</span>
+                                        data-code=""
+                                        data-display-code="ALL"
+                                        data-city="Any destination">
+                                    <span class="opt-code mono">ALL</span>
                                     <span>
-                                        <strong class="d-block">@airport.City</strong>
-                                        <small class="text-muted">@airport.Name</small>
+                                        <strong class="d-block">Any destination</strong>
+                                        <small class="text-muted">Show all arrivals</small>
                                     </span>
                                 </button>
                             </li>
+                            @foreach (var airport in Model.Airports)
+                            {
+                                <li>
+                                    <button type="button"
+                                            class="dropdown-item airport-opt@(selectedDest?.IataCode == airport.IataCode ? " active" : "")"
+                                            data-target="searchDest"
+                                            data-code="@airport.IataCode"
+                                            data-display-code="@airport.IataCode"
+                                            data-city="@airport.City">
+                                        <span class="opt-code mono">@airport.IataCode</span>
+                                        <span>
+                                            <strong class="d-block">@airport.City</strong>
+                                            <small class="text-muted">@airport.Name</small>
+                                        </span>
+                                    </button>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+
+                    <!-- Dates Wrapper (same two-row pattern as Index.cshtml) -->
+                    <div class="ej-dates-wrap@(showRoundTripDates ? " is-roundtrip" : "")" id="searchDatesWrap">
+                        <div class="field field--date">
+                            <label class="field-label" for="searchDate">Departure</label>
+                            <input type="text" id="searchDate" name="departureDate" value="@dateVal" placeholder="Any date" autocomplete="off" />
+                        </div>
+
+                        @if (!pickingReturn)
+                        {
+                            <div class="field field--date@(isRoundTrip ? "" : " d-none")" id="searchReturnDateField">
+                                <label class="field-label" for="searchReturnDate">Return</label>
+                                <input type="text" id="searchReturnDate" name="returnDate" value="@returnDateVal" placeholder="Any date" autocomplete="off" @(isRoundTrip ? "" : "disabled") />
+                            </div>
                         }
-                    </ul>
-                </div>
+                    </div>
 
-                <!-- Date -->
-                <div class="field field--date">
-                    <label class="field-label" for="searchDate">Departure date</label>
-                    <input type="text" id="searchDate" name="departureDate" value="@dateVal" placeholder="Any date" autocomplete="off" />
+                    <button type="submit" class="btn-ej-primary">Update search</button>
                 </div>
-
-                <button type="submit" class="btn-ej-primary">Update search</button>
             </form>
         </div>
 
-        @if (selectedOrigin != null || selectedDest != null || Model.DepartureDate.HasValue)
+        @if (selectedOrigin != null || selectedDest != null || Model.DepartureDate.HasValue || (isRoundTrip && !pickingReturn))
         {
             <div class="mt-2 d-flex align-items-center gap-2 flex-wrap">
                 <span class="small text-muted">Active filters:</span>
+                @if (isRoundTrip)
+                {
+                    <span class="ej-filter-chip mono">ROUND-TRIP</span>
+                }
                 @if (selectedOrigin != null)
                 {
                     <span class="ej-filter-chip mono">FROM: @selectedOrigin.IataCode</span>
@@ -160,6 +199,10 @@
                 {
                     <span class="ej-filter-chip mono">@Model.DepartureDate.Value.ToString("ddd, dd MMM yyyy")</span>
                 }
+                @if (Model.ReturnDate.HasValue && isRoundTrip && !pickingReturn)
+                {
+                    <span class="ej-filter-chip mono">RET: @Model.ReturnDate.Value.ToString("ddd, dd MMM yyyy")</span>
+                }
                 <a asp-controller="Reservation" asp-action="Search" class="small text-decoration-none ms-1 ej-reset-link">Clear all</a>
             </div>
         }
@@ -168,6 +211,17 @@
 
 <!-- ==================== FLIGHT RESULTS (BOARDING-PASS STUBS) ==================== -->
 <section class="container my-4 pb-4">
+    @if (pickingReturn)
+    {
+        <div class="alert alert-dark d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <span>
+                <i class="bi bi-arrow-repeat me-2 text-danger" aria-hidden="true"></i>
+                <strong>Step 2 of 2:</strong> Choose your return flight to complete your round-trip booking.
+            </span>
+            <a asp-controller="Reservation" asp-action="Search" class="btn btn-sm btn-outline-light">Start over</a>
+        </div>
+    }
+
     @if (!Model.Flights.Any())
     {
         <div class="ej-empty-state text-center">
@@ -262,12 +316,29 @@
 
                         @if (totalFree > 0)
                         {
-                            <a asp-controller="Reservation"
-                               asp-action="SelectSeat"
-                               asp-route-flightId="@f.Id"
-                               class="btn-ej-primary ticket-cta text-decoration-none">
-                                Select seat <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
-                            </a>
+                            if (pickingReturn)
+                            {
+                                <a asp-controller="Reservation"
+                                   asp-action="SelectSeat"
+                                   asp-route-flightId="@f.Id"
+                                   asp-route-tripType="roundtrip"
+                                   asp-route-outboundFlightId="@Model.OutboundFlightId"
+                                   asp-route-outboundSeatId="@Model.OutboundSeatId"
+                                   class="btn-ej-primary ticket-cta text-decoration-none">
+                                    Select return seat <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-controller="Reservation"
+                                   asp-action="SelectSeat"
+                                   asp-route-flightId="@f.Id"
+                                   asp-route-tripType="@Model.TripType"
+                                   asp-route-returnDate="@returnDateVal"
+                                   class="btn-ej-primary ticket-cta text-decoration-none">
+                                    Select seat <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                                </a>
+                            }
                         }
                         else
                         {
@@ -323,6 +394,8 @@
 
             $('#swapSearchAirports').on('click', swap);
 
+            let fpRet = null;
+
             if (typeof flatpickr !== 'undefined') {
                 const fp = flatpickr('#searchDate', {
                     minDate: 'today',
@@ -330,12 +403,43 @@
                     altInput: true,
                     altFormat: 'D, d M Y',
                     allowInput: false,
-                    disableMobile: true
+                    disableMobile: true,
+                    onChange: function (selectedDates) {
+                        if (fpRet && selectedDates[0]) {
+                            fpRet.set('minDate', selectedDates[0]);
+                        }
+                    }
                 });
                 fp.altInput.placeholder = 'Any date';
                 fp.altInput.id = 'searchDateVisible';
                 $('label[for="searchDate"]').attr('for', 'searchDateVisible');
+
+                if ($('#searchReturnDate').length) {
+                    fpRet = flatpickr('#searchReturnDate', {
+                        minDate: '@(string.IsNullOrEmpty(dateVal) ? "today" : dateVal)',
+                        dateFormat: 'Y-m-d',
+                        altInput: true,
+                        altFormat: 'D, d M Y',
+                        allowInput: false,
+                        disableMobile: true
+                    });
+                    fpRet.altInput.placeholder = 'Any date';
+                    fpRet.altInput.id = 'searchReturnDateVisible';
+                    $('label[for="searchReturnDate"]').attr('for', 'searchReturnDateVisible');
+                }
             }
+
+            // Round-trip toggle
+            $('input[name="tripType"]').on('change', function () {
+                const isRound = $(this).val() === 'roundtrip';
+                $('#searchBar').toggleClass('is-roundtrip', isRound);
+                $('#searchDatesWrap').toggleClass('is-roundtrip', isRound);
+                $('#searchReturnDateField').toggleClass('d-none', !isRound);
+                $('#searchReturnDate').prop('disabled', !isRound);
+                if (fpRet) {
+                    $(fpRet.altInput).prop('disabled', !isRound);
+                }
+            });
         });
     </script>
 }

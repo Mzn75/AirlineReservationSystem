@@ -1,7 +1,11 @@
 ﻿@model AirlineReservationSystem.Models.ViewModels.LoginViewModel
 @{
-    Layout = "_PublicLayout";
+    Layout = "_Layout";
     ViewData["Title"] = "Sign In";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
 }
 
 <section class="ej-auth-wrapper">

@@ -110,3 +110,110 @@ input[type="password"]::-webkit-credentials-auto-fill-button {
     display: none !important;
     pointer-events: none;
 }
+
+/* ==================== THEMED TRIP-TYPE TOGGLE ==================== */
+.ej-trip-toggle {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--bg-canvas, #F6F5F1);
+    border: 1px solid var(--border-hairline, #E4E4E7);
+    gap: 2px;
+}
+
+    .ej-trip-toggle input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .ej-trip-toggle label {
+        margin: 0;
+        padding: 0.34rem 0.9rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--ink-secondary, #52525B);
+        cursor: pointer;
+        user-select: none;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .ej-trip-toggle input[type="radio"]:checked + label {
+        background: #121212;
+        color: #FFFFFF;
+    }
+
+    .ej-trip-toggle input[type="radio"]:focus-visible + label {
+        outline: 2px solid #D72626;
+        outline-offset: 2px;
+    }
+
+/* ==================== ROUND-TRIP TWO-ROW GRID FIX ==================== */
+.search-bar.is-roundtrip {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto !important;
+    gap: 0.75rem !important;
+    align-items: end !important;
+}
+
+    .search-bar.is-roundtrip .field--origin {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+    }
+
+    .search-bar.is-roundtrip .swap-btn {
+        grid-column: 2 !important;
+        grid-row: 1 !important;
+    }
+
+    .search-bar.is-roundtrip .field--dest {
+        grid-column: 3 !important;
+        grid-row: 1 !important;
+    }
+
+    .search-bar.is-roundtrip .btn-ej-primary {
+        grid-column: 4 !important;
+        grid-row: 1 !important;
+    }
+
+    /* Override any old .field--date grid placement */
+    .search-bar.is-roundtrip .field--date {
+        grid-area: auto !important;
+        grid-column: auto !important;
+        grid-row: auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    /* Full-width second row holding both date pickers side by side */
+    .search-bar.is-roundtrip .ej-dates-wrap {
+        grid-column: 1 / -1 !important;
+        grid-row: 2 !important;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 0.75rem !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+/* Mobile */
+@media (max-width: 767.98px) {
+    .search-bar.is-roundtrip {
+        grid-template-columns: 1fr !important;
+    }
+
+        .search-bar.is-roundtrip .field--origin,
+        .search-bar.is-roundtrip .swap-btn,
+        .search-bar.is-roundtrip .field--dest,
+        .search-bar.is-roundtrip .btn-ej-primary,
+        .search-bar.is-roundtrip .ej-dates-wrap {
+            grid-column: 1 !important;
+            grid-row: auto !important;
+        }
+
+        .search-bar.is-roundtrip .ej-dates-wrap {
+            grid-template-columns: 1fr !important;
+        }
+}

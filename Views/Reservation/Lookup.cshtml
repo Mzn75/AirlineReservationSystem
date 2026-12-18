@@ -1,7 +1,7 @@
 ﻿@model AirlineReservationSystem.Models.ViewModels.BookingLookupViewModel
 @using static AirlineReservationSystem.Models.Enums
 @{
-    Layout = "_PublicLayout";
+    Layout = "_Layout";
     ViewData["Title"] = "Find My Booking";
 }
 
@@ -93,23 +93,28 @@
         var durationText = $"{(int)duration.TotalHours}h {duration.Minutes:D2}m";
         var dayDiff = (f.ArrivalTime.Date - f.DepartureTime.Date).Days;
         var isCancelled = b.Status == BookingStatus.Cancelled;
+        var isRoundTrip = b.ReturnFlight != null;
 
         <div class="ej-boarding-card@(isCancelled ? " is-cancelled" : "")">
             <!-- Main Boarding Pass Body -->
             <div class="bp-main">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
                         <span class="bp-pnr mono">PNR: @b.Pnr</span>
                         <span class="bp-status mono @(isCancelled ? "status-cancelled" : "status-confirmed")">
                             @b.Status.ToString().ToUpper()
                         </span>
+                        @if (isRoundTrip)
+                        {
+                            <span class="bp-flight-meta mono text-danger fw-bold">ROUND-TRIP</span>
+                        }
                     </div>
                     <span class="bp-flight-meta mono">
                         @f.FlightNumber • @f.Aircraft
                     </span>
                 </div>
 
-                <!-- Route Timeline -->
+                <!-- Route Timeline (Outbound) -->
                 <div class="bp-route-row">
                     <div class="bp-endpoint">
                         <span class="bp-time mono">@f.DepartureTime.ToString("HH:mm")</span>
@@ -144,6 +149,56 @@
                     </div>
                 </div>
 
+                <!-- Return Leg -->
+                @if (isRoundTrip)
+                {
+                    var rf = b.ReturnFlight!;
+                    var rDur = rf.ArrivalTime - rf.DepartureTime;
+                    var rDurText = $"{(int)rDur.TotalHours}h {rDur.Minutes:D2}m";
+                    var rDayDiff = (rf.ArrivalTime.Date - rf.DepartureTime.Date).Days;
+
+                    <div class="mt-4 pt-3" style="border-top: 1px dashed var(--border-hairline);">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <span class="mono small fw-bold text-danger">RETURN LEG</span>
+                            <span class="bp-flight-meta mono">@rf.FlightNumber • @rf.Aircraft</span>
+                        </div>
+
+                        <div class="bp-route-row">
+                            <div class="bp-endpoint">
+                                <span class="bp-time mono">@rf.DepartureTime.ToString("HH:mm")</span>
+                                <span class="bp-iata mono">@rf.OriginAirport.IataCode</span>
+                                <span class="bp-city">@rf.OriginAirport.City</span>
+                                <span class="bp-date small text-muted">@rf.DepartureTime.ToString("ddd, dd MMM yyyy")</span>
+                            </div>
+
+                            <div class="bp-path" aria-hidden="true">
+                                <span class="bp-duration mono">@rDurText</span>
+                                <div class="bp-line">
+                                    <span class="bp-dot"></span>
+                                    <span class="bp-dash"></span>
+                                    <i class="bi bi-airplane-fill bp-plane"></i>
+                                    <span class="bp-dash"></span>
+                                    <span class="bp-dot"></span>
+                                </div>
+                                <span class="bp-stop">Non-stop</span>
+                            </div>
+
+                            <div class="bp-endpoint text-end">
+                                <span class="bp-time mono">
+                                    @rf.ArrivalTime.ToString("HH:mm")
+                                    @if (rDayDiff > 0)
+                                    {
+                                        <sup class="bp-next-day">+@rDayDiff</sup>
+                                    }
+                                </span>
+                                <span class="bp-iata mono">@rf.DestinationAirport.IataCode</span>
+                                <span class="bp-city">@rf.DestinationAirport.City</span>
+                                <span class="bp-date small text-muted">@rf.ArrivalTime.ToString("ddd, dd MMM yyyy")</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+
                 <!-- Issued Tickets -->
                 @if (b.Tickets.Any())
                 {
@@ -152,9 +207,19 @@
                         <div class="d-flex flex-column gap-2">
                             @foreach (var t in b.Tickets)
                             {
+                                var legLabel = isRoundTrip
+                                    ? (t.Seat.FlightId == b.ReturnFlightId ? "Return" : "Outbound")
+                                    : null;
+
                                 <div class="bp-ticket-row">
                                     <div>
-                                        <strong class="d-block">@t.PassengerName</strong>
+                                        <strong class="d-block">
+                                            @t.PassengerName
+                                            @if (legLabel != null)
+                                            {
+                                                <span class="text-danger small fw-semibold ms-1">(@legLabel)</span>
+                                            }
+                                        </strong>
                                         <small class="text-muted mono">Passport: @t.PassportNumber</small>
                                     </div>
                                     <div class="text-md-center">
