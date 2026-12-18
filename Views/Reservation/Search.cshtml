@@ -1,0 +1,341 @@
+﻿@model AirlineReservationSystem.Models.ViewModels.FlightSearchViewModel
+@{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "Explore Flights";
+
+    var selectedOrigin = !string.IsNullOrWhiteSpace(Model.Origin)
+        ? Model.Airports.FirstOrDefault(a => a.IataCode == Model.Origin)
+        : null;
+
+    var selectedDest = !string.IsNullOrWhiteSpace(Model.Destination)
+        ? Model.Airports.FirstOrDefault(a => a.IataCode == Model.Destination)
+        : null;
+
+    var dateVal = Model.DepartureDate?.ToString("yyyy-MM-dd") ?? "";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/search.css" asp-append-version="true" />
+}
+
+<!-- ==================== COMPACT SEARCH HEADER ==================== -->
+<section class="ej-search-header">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+            <div>
+                <span class="ej-search-kicker mono">FLIGHT DISCOVERY</span>
+                <h1 class="ej-search-title mb-0">
+                    @if (selectedOrigin != null && selectedDest != null)
+                    {
+                        @($"{selectedOrigin.City} to {selectedDest.City}")
+                    }
+                    else
+                    {
+                        @("Explore all routes")
+                    }
+                </h1>
+            </div>
+            <span class="small text-muted mono">
+                @Model.Flights.Count @(Model.Flights.Count == 1 ? "FLIGHT" : "FLIGHTS") FOUND
+            </span>
+        </div>
+
+        <!-- Inline Filter Bar -->
+        <div class="ej-booking-widget">
+            <form asp-controller="Reservation" asp-action="Search" method="get" class="search-bar">
+                <!-- Origin -->
+                <div class="field field--origin dropdown">
+                    <span class="field-label" id="searchOriginLabel">From</span>
+                    <input type="hidden" name="origin" id="searchOriginVal" value="@(selectedOrigin?.IataCode ?? "")" />
+                    <button class="field-dropdown-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="searchOriginLabel searchOriginText">
+                        <span class="iata-pill mono" id="searchOriginCode">@(selectedOrigin?.IataCode ?? "ALL")</span>
+                        <span class="text-truncate" id="searchOriginText">@(selectedOrigin?.City ?? "Any origin")</span>
+                    </button>
+                    <ul class="dropdown-menu airport-menu shadow-sm">
+                        <li>
+                            <button type="button"
+                                    class="dropdown-item airport-opt@(selectedOrigin == null ? " active" : "")"
+                                    data-target="searchOrigin"
+                                    data-code=""
+                                    data-display-code="ALL"
+                                    data-city="Any origin">
+                                <span class="opt-code mono">ALL</span>
+                                <span>
+                                    <strong class="d-block">Any origin</strong>
+                                    <small class="text-muted">Show all departures</small>
+                                </span>
+                            </button>
+                        </li>
+                        @foreach (var airport in Model.Airports)
+                        {
+                            <li>
+                                <button type="button"
+                                        class="dropdown-item airport-opt@(selectedOrigin?.IataCode == airport.IataCode ? " active" : "")"
+                                        data-target="searchOrigin"
+                                        data-code="@airport.IataCode"
+                                        data-display-code="@airport.IataCode"
+                                        data-city="@airport.City">
+                                    <span class="opt-code mono">@airport.IataCode</span>
+                                    <span>
+                                        <strong class="d-block">@airport.City</strong>
+                                        <small class="text-muted">@airport.Name</small>
+                                    </span>
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                </div>
+
+                <!-- Swap -->
+                <button type="button" class="swap-btn" id="swapSearchAirports" aria-label="Swap origin and destination">
+                    <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+                </button>
+
+                <!-- Destination -->
+                <div class="field field--dest dropdown">
+                    <span class="field-label" id="searchDestLabel">To</span>
+                    <input type="hidden" name="destination" id="searchDestVal" value="@(selectedDest?.IataCode ?? "")" />
+                    <button class="field-dropdown-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="searchDestLabel searchDestText">
+                        <span class="iata-pill mono" id="searchDestCode">@(selectedDest?.IataCode ?? "ALL")</span>
+                        <span class="text-truncate" id="searchDestText">@(selectedDest?.City ?? "Any destination")</span>
+                    </button>
+                    <ul class="dropdown-menu airport-menu shadow-sm">
+                        <li>
+                            <button type="button"
+                                    class="dropdown-item airport-opt@(selectedDest == null ? " active" : "")"
+                                    data-target="searchDest"
+                                    data-code=""
+                                    data-display-code="ALL"
+                                    data-city="Any destination">
+                                <span class="opt-code mono">ALL</span>
+                                <span>
+                                    <strong class="d-block">Any destination</strong>
+                                    <small class="text-muted">Show all arrivals</small>
+                                </span>
+                            </button>
+                        </li>
+                        @foreach (var airport in Model.Airports)
+                        {
+                            <li>
+                                <button type="button"
+                                        class="dropdown-item airport-opt@(selectedDest?.IataCode == airport.IataCode ? " active" : "")"
+                                        data-target="searchDest"
+                                        data-code="@airport.IataCode"
+                                        data-display-code="@airport.IataCode"
+                                        data-city="@airport.City">
+                                    <span class="opt-code mono">@airport.IataCode</span>
+                                    <span>
+                                        <strong class="d-block">@airport.City</strong>
+                                        <small class="text-muted">@airport.Name</small>
+                                    </span>
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                </div>
+
+                <!-- Date -->
+                <div class="field field--date">
+                    <label class="field-label" for="searchDate">Departure date</label>
+                    <input type="text" id="searchDate" name="departureDate" value="@dateVal" placeholder="Any date" autocomplete="off" />
+                </div>
+
+                <button type="submit" class="btn-ej-primary">Update search</button>
+            </form>
+        </div>
+
+        @if (selectedOrigin != null || selectedDest != null || Model.DepartureDate.HasValue)
+        {
+            <div class="mt-2 d-flex align-items-center gap-2 flex-wrap">
+                <span class="small text-muted">Active filters:</span>
+                @if (selectedOrigin != null)
+                {
+                    <span class="ej-filter-chip mono">FROM: @selectedOrigin.IataCode</span>
+                }
+                @if (selectedDest != null)
+                {
+                    <span class="ej-filter-chip mono">TO: @selectedDest.IataCode</span>
+                }
+                @if (Model.DepartureDate.HasValue)
+                {
+                    <span class="ej-filter-chip mono">@Model.DepartureDate.Value.ToString("ddd, dd MMM yyyy")</span>
+                }
+                <a asp-controller="Reservation" asp-action="Search" class="small text-decoration-none ms-1 ej-reset-link">Clear all</a>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- ==================== FLIGHT RESULTS (BOARDING-PASS STUBS) ==================== -->
+<section class="container my-4 pb-4">
+    @if (!Model.Flights.Any())
+    {
+        <div class="ej-empty-state text-center">
+            <div class="ej-empty-icon">
+                <i class="bi bi-airplane" aria-hidden="true"></i>
+            </div>
+            <h2 class="ej-empty-title">No matching flights found</h2>
+            <p class="text-muted mb-3">
+                No active flights matched your selected route or date. Try clearing the date filter or browsing all routes.
+            </p>
+            <a asp-controller="Reservation" asp-action="Search" class="btn-ej-primary text-decoration-none d-inline-flex align-items-center px-4" style="height: 42px;">
+                View all available flights
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-column gap-3">
+            @foreach (var item in Model.Flights)
+            {
+                var f = item.Flight;
+                var duration = f.ArrivalTime - f.DepartureTime;
+                var durationText = $"{(int)duration.TotalHours}h {duration.Minutes:D2}m";
+                var dayDiff = (f.ArrivalTime.Date - f.DepartureTime.Date).Days;
+                var totalFree = item.AvailableEconomySeats + item.AvailableBusinessSeats;
+
+                <article class="flight-ticket-card">
+                    <!-- Main Left Segment -->
+                    <div class="ticket-main">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="ticket-flight-no mono">@f.FlightNumber</span>
+                                <span class="ticket-aircraft">@f.Aircraft</span>
+                            </div>
+                            <span class="ticket-date mono">@f.DepartureTime.ToString("ddd, dd MMM yyyy").ToUpper()</span>
+                        </div>
+
+                        <div class="ticket-route-row">
+                            <div class="ticket-endpoint">
+                                <span class="ticket-time mono">@f.DepartureTime.ToString("HH:mm")</span>
+                                <span class="ticket-iata mono">@f.OriginAirport.IataCode</span>
+                                <span class="ticket-city">@f.OriginAirport.City</span>
+                            </div>
+
+                            <div class="ticket-path" aria-hidden="true">
+                                <span class="ticket-duration mono">@durationText</span>
+                                <div class="ticket-line">
+                                    <span class="ticket-dot"></span>
+                                    <span class="ticket-dash"></span>
+                                    <i class="bi bi-airplane-fill ticket-plane"></i>
+                                    <span class="ticket-dash"></span>
+                                    <span class="ticket-dot"></span>
+                                </div>
+                                <span class="ticket-stop-label">Non-stop</span>
+                            </div>
+
+                            <div class="ticket-endpoint text-end">
+                                <span class="ticket-time mono">
+                                    @f.ArrivalTime.ToString("HH:mm")
+                                    @if (dayDiff > 0)
+                                    {
+                                        <sup class="ticket-next-day">+@dayDiff</sup>
+                                    }
+                                </span>
+                                <span class="ticket-iata mono">@f.DestinationAirport.IataCode</span>
+                                <span class="ticket-city">@f.DestinationAirport.City</span>
+                            </div>
+                        </div>
+
+                        <div class="ticket-seats-meta mt-3 pt-2">
+                            <span class="ticket-seat-pill@(item.AvailableEconomySeats <= 4 ? " low" : "")">
+                                <i class="bi bi-person me-1" aria-hidden="true"></i>
+                                Economy: <strong>@item.AvailableEconomySeats</strong> left
+                            </span>
+                            <span class="ticket-seat-pill@(item.AvailableBusinessSeats <= 2 ? " low" : "")">
+                                <i class="bi bi-star me-1" aria-hidden="true"></i>
+                                Business: <strong>@item.AvailableBusinessSeats</strong> left
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Perforation Divider -->
+                    <div class="ticket-perforation" aria-hidden="true"></div>
+
+                    <!-- Right Fare Stub -->
+                    <div class="ticket-stub">
+                        <div class="text-center text-md-end mb-2">
+                            <span class="ticket-fare-label d-block">ECONOMY FROM</span>
+                            <span class="ticket-price mono">$@f.EconomyPrice.ToString("N0")</span>
+                            <small class="d-block text-muted">Business $@f.BusinessPrice.ToString("N0")</small>
+                        </div>
+
+                        @if (totalFree > 0)
+                        {
+                            <a asp-controller="Reservation"
+                               asp-action="SelectSeat"
+                               asp-route-flightId="@f.Id"
+                               class="btn-ej-primary ticket-cta text-decoration-none">
+                                Select seat <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                            </a>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn-ticket-soldout" disabled>Sold out</button>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        $(function () {
+            function setAirport(target, code, displayCode, city) {
+                $('#' + target + 'Val').val(code);
+                $('#' + target + 'Code').text(displayCode);
+                $('#' + target + 'Text').text(city);
+                $('.airport-opt[data-target="' + target + '"]')
+                    .removeClass('active')
+                    .filter(function () { return ($(this).data('code') || '') === code; })
+                    .addClass('active');
+            }
+
+            function current(target) {
+                return {
+                    code: $('#' + target + 'Val').val() || '',
+                    displayCode: $('#' + target + 'Code').text(),
+                    city: $('#' + target + 'Text').text()
+                };
+            }
+
+            function swap() {
+                const o = current('searchOrigin');
+                const d = current('searchDest');
+                setAirport('searchOrigin', d.code, d.displayCode, d.city);
+                setAirport('searchDest', o.code, o.displayCode, o.city);
+            }
+
+            $('.airport-opt').on('click', function () {
+                const target = $(this).data('target');
+                const other = target === 'searchOrigin' ? 'searchDest' : 'searchOrigin';
+                const code = $(this).data('code') || '';
+                const otherCode = $('#' + other + 'Val').val() || '';
+
+                if (code !== '' && code === otherCode) {
+                    swap();
+                    return;
+                }
+                setAirport(target, code, $(this).data('display-code'), $(this).data('city'));
+            });
+
+            $('#swapSearchAirports').on('click', swap);
+
+            if (typeof flatpickr !== 'undefined') {
+                const fp = flatpickr('#searchDate', {
+                    minDate: 'today',
+                    dateFormat: 'Y-m-d',
+                    altInput: true,
+                    altFormat: 'D, d M Y',
+                    allowInput: false,
+                    disableMobile: true
+                });
+                fp.altInput.placeholder = 'Any date';
+                fp.altInput.id = 'searchDateVisible';
+                $('label[for="searchDate"]').attr('for', 'searchDateVisible');
+            }
+        });
+    </script>
+}
