@@ -171,8 +171,7 @@
 
                         <div class="mb-actions">
                             <button type="button"
-                                    class="mb-btn-outline w-100"
-                                    onclick="window.print()"
+                                    class="mb-btn-outline w-100 js-print-pass"
                                     @(isCancelled ? "disabled" : "")>
                                 <i class="bi bi-printer me-1" aria-hidden="true"></i> Print pass
                             </button>
@@ -247,6 +246,20 @@
                         form.submit();
                     }
                 });
+            });
+
+            $('.js-print-pass').on('click', function () {
+                const $card = $(this).closest('.ej-mybooking-card');
+                $('.ej-mybooking-card').removeClass('print-target');
+                $card.addClass('print-target');
+                $('body').addClass('printing-single-card');
+
+                window.print();
+            });
+
+            window.addEventListener('afterprint', function () {
+                $('body').removeClass('printing-single-card');
+                $('.ej-mybooking-card').removeClass('print-target');
             });
         });
     </script>

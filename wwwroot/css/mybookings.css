@@ -419,3 +419,23 @@
         display: none !important;
     }
 }
+
+@media print {
+    .ej-utility-bar,
+    .ej-header,
+    .ej-footer,
+    .ej-bookings-header,
+    .mb-actions {
+        display: none !important;
+    }
+
+    body.printing-single-card .ej-mybooking-card:not(.print-target) {
+        display: none !important;
+    }
+
+    body.printing-single-card .ej-mybooking-card.print-target {
+        box-shadow: none !important;
+        border-color: #121212 !important;
+        break-inside: avoid;
+    }
+}
