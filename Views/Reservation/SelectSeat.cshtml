@@ -1,5 +1,334 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model AirlineReservationSystem.Models.ViewModels.SeatMapViewModel
+@using static AirlineReservationSystem.Models.Enums
 @{
+    Layout = "Layout";
+    ViewData["Title"] = $"Select Seat — {Model.Flight.FlightNumber}";
+
+    var f = Model.Flight;
+    var rows = Model.Seats
+        .GroupBy(s => int.Parse(s.SeatNumber[..^1]))
+        .OrderBy(g => g.Key)
+        .ToList();
+
+    var myLockedSeat = Model.MyLockedSeatId.HasValue
+        ? Model.Seats.FirstOrDefault(s => s.Id == Model.MyLockedSeatId.Value)
+        : null;
+
+    var myLockedFare = myLockedSeat == null
+        ? 0m
+        : (myLockedSeat.CabinClass == CabinClass.Business ? f.BusinessPrice : f.EconomyPrice);
+
+    var nowUtc = DateTime.UtcNow;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/seatmap.css" asp-append-version="true" />
+}
+
+<!-- ==================== COMPACT FLIGHT STRIP ==================== -->
+<section class="ej-seat-header">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <a asp-controller="Reservation" asp-action="Search" class="ej-back-link text-decoration-none small">
+                    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Back to flights
+                </a>
+                <h1 class="ej-seat-title mb-0 mt-1">
+                    <span class="mono">@f.OriginAirport.IataCode</span>
+                    <i class="bi bi-airplane mx-2 ej-route-icon" aria-hidden="true"></i>
+                    <span class="mono">@f.DestinationAirport.IataCode</span>
+                    <span class="ej-flight-badge mono ms-2">@f.FlightNumber</span>
+                </h1>
+                <p class="small text-muted mb-0 mt-1">
+                    @f.OriginAirport.City to @f.DestinationAirport.City •
+                    @f.DepartureTime.ToString("ddd, dd MMM yyyy • HH:mm") •
+                    @f.Aircraft
+                </p>
+            </div>
+
+            <!-- Live 10-minute Hold Timer -->
+            <div class="ej-hold-timer@(myLockedSeat == null ? " d-none" : "")" id="holdTimerBox" aria-live="polite">
+                <span class="ej-hold-dot" aria-hidden="true"></span>
+                <div>
+                    <span class="ej-hold-label mono d-block">SEAT HOLD EXPIRES IN</span>
+                    <span class="ej-hold-clock mono" id="holdCountdown">10:00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== CABIN MAP + BOOKING SIDEBAR ==================== -->
+<section class="container my-4 pb-5">
+    <div class="ej-seat-layout">
+        <!-- Left: Interactive Cabin Fuselage -->
+        <div class="ej-cabin-card">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <span class="ej-kicker mono">CABIN CONFIGURATION</span>
+                    <h2 class="ej-panel-title mb-0">Choose your seat</h2>
+                </div>
+                <span class="small text-muted">2–2 layout • Click any open seat to hold it</span>
+            </div>
+
+            <!-- Legend -->
+            <div class="ej-seat-legend mb-4">
+                <span><i class="legend-swatch swatch-available"></i> Available</span>
+                <span><i class="legend-swatch swatch-business"></i> Business ($@f.BusinessPrice.ToString("N0"))</span>
+                <span><i class="legend-swatch swatch-selected"></i> Your Hold</span>
+                <span><i class="legend-swatch swatch-locked"></i> Held</span>
+                <span><i class="legend-swatch swatch-occupied"></i> Occupied</span>
+            </div>
+
+            <!-- Fuselage Shell -->
+            <div class="ej-fuselage">
+                <div class="ej-nose" aria-hidden="true">
+                    <span class="mono">FRONT • COCKPIT</span>
+                </div>
+
+                <!-- Column Headers -->
+                <div class="ej-seat-row ej-seat-row--header mono" aria-hidden="true">
+                    <span>A</span>
+                    <span>B</span>
+                    <span class="ej-aisle-label"></span>
+                    <span>C</span>
+                    <span>D</span>
+                </div>
+
+                @foreach (var rowGroup in rows)
+                {
+                    var rowNum = rowGroup.Key;
+                    var isFirstEconomy = rowNum == 3;
+                    var isBusiness = rowNum <= 2;
+
+                    @if (rowNum == 1)
+                    {
+                        <div class="ej-cabin-divider mono">
+                            <span>BUSINESS CLASS • $@f.BusinessPrice.ToString("N0")</span>
+                        </div>
+                    }
+                    else if (isFirstEconomy)
+                    {
+                        <div class="ej-cabin-divider mono">
+                            <span>ECONOMY CLASS • $@f.EconomyPrice.ToString("N0")</span>
+                        </div>
+                    }
+
+                    var seatA = rowGroup.FirstOrDefault(s => s.SeatNumber.EndsWith("A"));
+                    var seatB = rowGroup.FirstOrDefault(s => s.SeatNumber.EndsWith("B"));
+                    var seatC = rowGroup.FirstOrDefault(s => s.SeatNumber.EndsWith("C"));
+                    var seatD = rowGroup.FirstOrDefault(s => s.SeatNumber.EndsWith("D"));
+
+                    <div class="ej-seat-row">
+                        @foreach (var pair in new[] { seatA, seatB, null, seatC, seatD })
+                        {
+                            if (pair == null)
+                            {
+                                <span class="ej-aisle-num mono">@rowNum</span>
+                                continue;
+                            }
+
+                            var isMine = pair.Status == SeatStatus.Locked
+                                         && pair.LockedByUserId == Model.CurrentUserId
+                                         && pair.LockedUntil > nowUtc;
+
+                            var isOtherLock = pair.Status == SeatStatus.Locked
+                                              && !isMine
+                                              && pair.LockedUntil > nowUtc;
+
+                            var isOccupied = pair.Status == SeatStatus.Occupied;
+                            var isDisabled = isOccupied || isOtherLock;
+                            var price = pair.CabinClass == CabinClass.Business ? f.BusinessPrice : f.EconomyPrice;
+
+                            var stateClass = isMine
+                                ? "seat-mine"
+                                : isOtherLock
+                                    ? "seat-locked"
+                                    : isOccupied
+                                        ? "seat-occupied"
+                                        : isBusiness
+                                            ? "seat-business"
+                                            : "seat-available";
+
+                            <button type="button"
+                                    class="ej-seat-btn mono @stateClass"
+                                    data-seat-id="@pair.Id"
+                                    data-seat-number="@pair.SeatNumber"
+                                    data-cabin="@pair.CabinClass"
+                                    data-price="@price"
+                                    title="Seat @pair.SeatNumber (@pair.CabinClass — $@price.ToString("N0"))"
+                                    aria-label="Seat @pair.SeatNumber, @pair.CabinClass, @(isMine ? "selected by you" : isOtherLock ? "held by another passenger" : isOccupied ? "occupied" : "available")"
+                                @(isDisabled ? "disabled" : "")>
+                                @pair.SeatNumber
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Right: Selection Summary & Passenger Checkout Form -->
+        <aside class="ej-summary-card">
+            <span class="ej-kicker mono">RESERVATION SUMMARY</span>
+            <h2 class="ej-panel-title mb-3">Passenger details</h2>
+
+            <div class="ej-selected-box mb-3" id="selectedSeatSummary">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="small text-muted">Selected Seat</span>
+                    <span class="mono fw-bold fs-5" id="summarySeatNo">@(myLockedSeat?.SeatNumber ?? "—")</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-1">
+                    <span class="small text-muted">Cabin Class</span>
+                    <span class="fw-semibold" id="summaryCabin">@(myLockedSeat?.CabinClass.ToString() ?? "None")</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-2 pt-2 ej-summary-divider">
+                    <span class="small fw-semibold">Total Fare</span>
+                    <span class="mono fw-bold fs-4 ej-price-accent" id="summaryPrice">
+                        @(myLockedSeat != null ? $"${myLockedFare:N0}" : "$0")
+                    </span>
+                </div>
+                <small class="d-block text-muted mt-2" id="summaryHint">
+                    @if (myLockedSeat != null)
+                    {
+                        @("Your seat is locked. Complete details below before the timer hits 00:00.")
+                    }
+                    else
+                    {
+                        @("Pick an available seat on the cabin map to lock it for 10 minutes.")
+                    }
+                </small>
+            </div>
+
+            <form asp-controller="Reservation" asp-action="ConfirmBooking" method="post" id="confirmBookingForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="FlightId" value="@f.Id" />
+                <input type="hidden" name="SeatId" id="selectedSeatId" value="@(myLockedSeat?.Id.ToString() ?? "")" />
+
+                <div class="mb-3">
+                    <label class="ej-form-label" for="passengerName">Passenger full name</label>
+                    <input type="text" class="ej-form-input" id="passengerName" name="PassengerName" placeholder="Leave blank to use account name" autocomplete="name" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="ej-form-label" for="passportNumber">Passport number</label>
+                    <input type="text" class="ej-form-input text-uppercase mono" id="passportNumber" name="PassportNumber" placeholder="Leave blank to use account passport" autocomplete="off" />
+                </div>
+
+                <button type="submit"
+                        class="btn-ej-primary w-100 ej-confirm-btn"
+                        id="confirmBookingBtn"
+                    @(myLockedSeat == null ? "disabled" : "")>
+                    Confirm &amp; Issue Ticket
+                </button>
+            </form>
+
+            <div class="ej-summary-note mt-3">
+                <i class="bi bi-shield-check me-1" aria-hidden="true"></i>
+                Instant PNR generation &amp; EJ Miles credited on confirmation.
+            </div>
+        </aside>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        $(function () {
+            const flightId = @f.Id;
+            const businessPrice = @f.BusinessPrice.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            const economyPrice = @f.EconomyPrice.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            const lockUrl = '@Url.Action("LockSeat", "Reservation")';
+            const token = $('#confirmBookingForm input[name="__RequestVerificationToken"]').val();
+
+            let countdownInterval = null;
+
+            function startCountdown(expiresAtIso) {
+                if (countdownInterval) clearInterval(countdownInterval);
+                const expiresMs = new Date(expiresAtIso).getTime();
+                $('#holdTimerBox').removeClass('d-none');
+
+                function tick() {
+                    const remainingMs = expiresMs - Date.now();
+                    if (remainingMs <= 0) {
+                        clearInterval(countdownInterval);
+                        $('#holdCountdown').text('00:00');
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Seat hold expired',
+                            text: 'Your 10-minute seat hold has ended. Reloading the cabin map.',
+                            confirmButtonColor: '#D72626'
+                        }).then(function () {
+                            window.location.reload();
+                        });
+                        return;
+                    }
+                    const totalSec = Math.floor(remainingMs / 1000);
+                    const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+                    const secs = String(totalSec % 60).padStart(2, '0');
+                    $('#holdCountdown').text(mins + ':' + secs);
+                }
+
+                tick();
+                countdownInterval = setInterval(tick, 1000);
+            }
+
+            @if (Model.MyLockExpiresAtUtc.HasValue && myLockedSeat != null)
+            {
+                <text>startCountdown('@Model.MyLockExpiresAtUtc.Value.ToString("o")'); </text>
+            }
+
+            $('.ej-seat-btn').on('click', function () {
+                const $btn = $(this);
+                if ($btn.prop('disabled')) return;
+
+                const seatId = $btn.data('seat-id');
+
+                $.ajax({
+                    url: lockUrl,
+                    type: 'POST',
+                    data: {
+                        __RequestVerificationToken: token,
+                        flightId: flightId,
+                        seatId: seatId
+                    },
+                    success: function (res) {
+                        if (!res || !res.ok) return;
+
+                        // Restore previous "mine" seat visual
+                        $('.ej-seat-btn.seat-mine').each(function () {
+                            const $prev = $(this);
+                            const prevCabin = $prev.data('cabin');
+                            $prev.removeClass('seat-mine')
+                                 .addClass(prevCabin === 'Business' ? 'seat-business' : 'seat-available');
+                        });
+
+                        // Highlight newly locked seat
+                        $btn.removeClass('seat-available seat-business').addClass('seat-mine');
+
+                        const fare = res.cabin === 'Business' ? businessPrice : economyPrice;
+                        $('#selectedSeatId').val(res.seatId);
+                        $('#summarySeatNo').text(res.seatNumber);
+                        $('#summaryCabin').text(res.cabin);
+                        $('#summaryPrice').text('$' + Number(fare).toLocaleString());
+                        $('#summaryHint').text('Seat ' + res.seatNumber + ' is locked for you. Complete details to issue your ticket.');
+                        $('#confirmBookingBtn').prop('disabled', false);
+
+                        startCountdown(res.expiresAtUtc);
+                    },
+                    error: function (xhr) {
+                        const msg = xhr.responseJSON && xhr.responseJSON.message
+                            ? xhr.responseJSON.message
+                            : 'Could not lock this seat. Please try another.';
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Seat unavailable',
+                            text: msg,
+                            confirmButtonColor: '#D72626'
+                        }).then(function () {
+                            if (xhr.status === 409) window.location.reload();
+                        });
+                    }
+                });
+            });
+        });
+    </script>
 }
