@@ -18,6 +18,10 @@ namespace AirlineReservationSystem.Models
         public int FlightId { get; set; }
         public Flight Flight { get; set; } = null!;
 
+        public int? ReturnFlightId { get; set; }
+        public Flight? ReturnFlight { get; set; }
+        public bool IsRoundTrip => ReturnFlightId.HasValue;
+
         public decimal TotalAmount { get; set; }
         public BookingStatus Status { get; set; } = BookingStatus.Pending;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
