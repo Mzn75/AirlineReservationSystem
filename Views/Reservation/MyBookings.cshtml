@@ -172,7 +172,8 @@
                         <div class="mb-actions">
                             <button type="button"
                                     class="mb-btn-outline w-100"
-                                    onclick="window.print()">
+                                    onclick="window.print()"
+                                    @(isCancelled ? "disabled" : "")>
                                 <i class="bi bi-printer me-1" aria-hidden="true"></i> Print pass
                             </button>
 

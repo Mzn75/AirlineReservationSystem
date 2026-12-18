@@ -330,6 +330,10 @@
     .mb-btn-outline:hover {
         border-color: var(--ink-primary);
     }
+    .mb-btn-outline:disabled {
+        cursor:not-allowed;
+        border-color: var(--border-hairline);
+    }
 
 .mb-btn-cancel {
     height: 36px;
