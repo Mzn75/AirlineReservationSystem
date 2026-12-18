@@ -1,4 +1,4 @@
-﻿namespace AirlineReservationSystem.Models.Enums
+﻿namespace AirlineReservationSystem.Models
 {
     public class Enums
     {

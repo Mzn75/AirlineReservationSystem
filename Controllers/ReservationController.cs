@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
-using static AirlineReservationSystem.Models.Enums.Enums;
+using static AirlineReservationSystem.Models.Enums;
 
 namespace AirlineReservationSystem.Controllers
 {

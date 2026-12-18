@@ -1,7 +1,7 @@
 ﻿using AirlineReservationSystem.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using static AirlineReservationSystem.Models.Enums.Enums;
+using static AirlineReservationSystem.Models.Enums;
 
 namespace AirlineReservationSystem.Data
 {

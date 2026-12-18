@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Net.Sockets;
-using static AirlineReservationSystem.Models.Enums.Enums;
+using static AirlineReservationSystem.Models.Enums;
 
 namespace AirlineReservationSystem.Models
 {

@@ -1,5 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using static AirlineReservationSystem.Models.Enums.Enums;
+using static AirlineReservationSystem.Models.Enums;
 
 namespace AirlineReservationSystem.Models
 {
