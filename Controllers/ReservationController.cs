@@ -147,6 +147,18 @@ namespace AirlineReservationSystem.Controllers
                 return RedirectToAction(nameof(Search));
             }
 
+            var alreadyBooked = await _context.Bookings
+                .AsNoTracking()
+                .AnyAsync(b => b.FlightId == flightId
+                            && b.UserId == userId
+                            && b.Status == BookingStatus.Confirmed);
+
+            if (alreadyBooked)
+            {
+                TempData["Error"] = $"You already have a confirmed booking on this flight.";
+                return RedirectToAction(nameof(MyBookings));
+            }
+
             // Release any expired locks on this flight
             var expired = flight.Seats
                 .Where(s => s.Status == SeatStatus.Locked && s.LockedUntil <= now)
@@ -219,6 +231,15 @@ namespace AirlineReservationSystem.Controllers
             seat.LockedByUserId = userId;
             seat.LockedUntil = now.AddMinutes(SeatLockMinutes);
 
+            var alreadyBooked = await _context.Bookings
+                .AsNoTracking()
+                .AnyAsync(b => b.FlightId == flightId
+                            && b.UserId == userId
+                            && b.Status == BookingStatus.Confirmed);
+
+            if (alreadyBooked)
+                return Conflict(new { ok = false, message = "You already have a confirmed booking on this flight." });
+
             try
             {
                 await _context.SaveChangesAsync();
@@ -258,6 +279,18 @@ namespace AirlineReservationSystem.Controllers
                 {
                     TempData["Error"] = "Flight or seat could not be found.";
                     return RedirectToAction(nameof(Search));
+                }
+
+                var alreadyBooked = await _context.Bookings
+                        .AnyAsync(b => b.FlightId == model.FlightId
+                        && b.UserId == user.Id
+                        && b.Status == BookingStatus.Confirmed);
+
+                if (alreadyBooked)
+                {
+                    await tx.RollbackAsync();
+                    TempData["Error"] = "You already have a confirmed booking on this flight.";
+                    return RedirectToAction(nameof(MyBookings));
                 }
 
                 bool holdsLock = seat.Status == SeatStatus.Locked &&
