@@ -68,47 +68,11 @@
             <div class="collapse navbar-collapse" id="ejPublicNav">
                 <!-- Public Guest Navigation Links -->
                 <ul class="navbar-nav mx-auto gap-lg-1 my-2 my-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link ej-nav-link @(currentController == "Home" && currentAction == "Index" ? "active" : "")"
-                           asp-controller="Home" asp-action="Index">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link ej-nav-link @(currentController == "Reservation" && currentAction == "Search" ? "active" : "")"
-                           asp-controller="Reservation" asp-action="Search">Explore Flights</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link ej-nav-link @(currentController == "Reservation" && currentAction == "Schedule" ? "active" : "")"
-                           asp-controller="Reservation" asp-action="Schedule">Flight Schedule</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link ej-nav-link @(currentController == "Home" && currentAction == "Destinations" ? "active" : "")"
-                           asp-controller="Home" asp-action="Destinations">Destinations</a>
-                    </li>
+                    <partial name="_NavLinks" />
                 </ul>
 
                 <!-- Right Pill Button: Sign In / Register -->
-                <div class="d-flex align-items-center gap-2">
-                    @if (currentController == "Account" && currentAction == "Login")
-                    {
-                        <a asp-controller="Account" asp-action="Register" class="ej-account-pill text-decoration-none">
-                            <span class="ej-pill-icon"><i class="bi bi-person-plus"></i></span>
-                            <span class="text-start lh-1">
-                                <span class="d-block fw-bold" style="font-size: 0.8rem;">Create Account</span>
-                                <small style="font-size: 0.64rem; opacity: 0.82;">Join EJ Miles</small>
-                            </span>
-                        </a>
-                    }
-                    else
-                    {
-                        <a asp-controller="Account" asp-action="Login" class="ej-account-pill text-decoration-none">
-                            <span class="ej-pill-icon"><i class="bi bi-person"></i></span>
-                            <span class="text-start lh-1">
-                                <span class="d-block fw-bold" style="font-size: 0.8rem;">Sign In</span>
-                                <small style="font-size: 0.64rem; opacity: 0.82;">or Register</small>
-                            </span>
-                        </a>
-                    }
-                </div>
+                <partial name="_AccountPill" />
             </div>
         </nav>
     </header>

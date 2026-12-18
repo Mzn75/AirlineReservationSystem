@@ -1,0 +1,41 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<!-- Shared Public Links -->
+<li class="nav-item">
+    <a class="nav-link ej-nav-link @(currentController == "Home" && currentAction == "Index" ? "active" : "")"
+        asp-controller="Home" asp-action="Index">Home</a>
+</li>
+<li class="nav-item">
+    <a class="nav-link ej-nav-link @(currentController == "Reservation" && currentAction == "Search" ? "active" : "")"
+        asp-controller="Reservation" asp-action="Search">Explore Flights</a>
+</li>
+<li class="nav-item">
+    <a class="nav-link ej-nav-link @(currentController == "Reservation" && currentAction == "Schedule" ? "active" : "")"
+        asp-controller="Reservation" asp-action="Schedule">Flight Schedule</a>
+</li>
+<li class="nav-item">
+    <a class="nav-link ej-nav-link @(currentController == "Reservation" && currentAction == "Lookup" ? "active" : "")"
+        asp-controller="Reservation" asp-action="Lookup">Find Booking</a>
+</li>
+
+<!-- Role-Based Links -->
+@if (isAuthenticated && !isAdmin)
+{
+    <li class="nav-item">
+        <a class="nav-link ej-nav-link @(currentController == "Reservation" && currentAction == "MyBookings" ? "active" : "")"
+            asp-controller="Reservation" asp-action="MyBookings">My Bookings</a>
+    </li>
+}
+
+@if (isAdmin)
+{
+    <li class="nav-item">
+        <a class="nav-link ej-nav-link @(currentController == "Admin" ? "active" : "")"
+            asp-controller="Admin" asp-action="Index">Admin Panel</a>
+    </li>
+}

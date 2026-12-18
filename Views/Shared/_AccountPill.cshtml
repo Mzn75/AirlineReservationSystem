@@ -1,0 +1,77 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole("Admin");
+}
+
+@if (isAuthenticated)
+{
+    <!-- Signed-in Account Dropdown Pill -->
+    <div class="dropdown">
+        <button class="ej-account-pill dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="ej-pill-icon">
+                <i class="bi bi-person"></i>
+            </span>
+            <span class="text-start lh-1">
+                <span class="d-block fw-bold" style="font-size: 0.84rem;">
+                    @(User.Identity?.Name ?? "Passenger")
+                </span>
+                <small style="font-size: 0.68rem; opacity: 0.82;">
+                    @(isAdmin ? "Operations Staff" : "Manage Account")
+                </small>
+            </span>
+        </button>
+
+        <ul class="dropdown-menu dropdown-menu-end ej-dropdown shadow-sm">
+            <li>
+                <a class="dropdown-item" asp-controller="Account" asp-action="Profile">
+                    <i class="bi bi-person-vcard me-2 text-danger"></i> My Profile &amp; Passport
+                </a>
+            </li>
+            @if (!isAdmin)
+            {
+                <li>
+                    <a class="dropdown-item" asp-controller="Reservation" asp-action="MyBookings">
+                        <i class="bi bi-ticket-perforated me-2 text-danger"></i> E-Tickets &amp; Boarding Passes
+                    </a>
+                </li>
+            }
+            <li><hr class="dropdown-divider"></li>
+            <li>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="dropdown-item text-danger fw-semibold">
+                        <i class="bi bi-box-arrow-right me-2"></i> Sign Out
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </div>
+}
+else
+{
+    <!-- Guest Sign In / Register Pill -->
+    <div class="d-flex align-items-center gap-2">
+        @if (currentController == "Account" && currentAction == "Login")
+        {
+            <a asp-controller="Account" asp-action="Register" class="ej-account-pill text-decoration-none">
+                <span class="ej-pill-icon"><i class="bi bi-person-plus"></i></span>
+                <span class="text-start lh-1">
+                    <span class="d-block fw-bold" style="font-size: 0.84rem;">Create Account</span>
+                    <small style="font-size: 0.68rem; opacity: 0.82;">Join EJ Miles</small>
+                </span>
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Account" asp-action="Login" class="ej-account-pill text-decoration-none">
+                <span class="ej-pill-icon"><i class="bi bi-person"></i></span>
+                <span class="text-start lh-1">
+                    <span class="d-block fw-bold" style="font-size: 0.84rem;">Sign In</span>
+                    <small style="font-size: 0.68rem; opacity: 0.82;">or Register</small>
+                </span>
+            </a>
+        }
+    </div>
+}
