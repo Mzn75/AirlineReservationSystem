@@ -67,6 +67,12 @@ namespace AirlineReservationSystem.Data
                 .HasForeignKey(b => b.FlightId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            builder.Entity<Booking>()
+                .HasOne(b => b.ReturnFlight)
+                .WithMany()
+                .HasForeignKey(b => b.ReturnFlightId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             // Ticket
             builder.Entity<Ticket>()
                 .HasIndex(t => t.TicketNumber)

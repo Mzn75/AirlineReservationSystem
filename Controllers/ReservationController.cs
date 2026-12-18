@@ -38,9 +38,16 @@ namespace AirlineReservationSystem.Controllers
         // Search Flights - Accessible for all users
         [AllowAnonymous]
         [HttpGet]
-        public async Task<IActionResult> Search(string? origin, string? destination, DateTime? departureDate)
+        public async Task<IActionResult> Search(string? origin,
+                                                string? destination,
+                                                DateTime? departureDate,
+                                                DateTime? returnDate,
+                                                string? tripType = "oneway",
+                                                int? outboundFlightId = null,
+                                                int? outboundSeatId = null)
         {
             var now = DateTime.UtcNow;
+            var normalizedTrip = string.Equals(tripType, "roundtrip", StringComparison.OrdinalIgnoreCase) ? "roundtrip" : "oneway";
 
             var query = _context.Flights
                 .AsNoTracking()
@@ -69,16 +76,46 @@ namespace AirlineReservationSystem.Controllers
                 Origin = origin?.ToUpper(),
                 Destination = destination?.ToUpper(),
                 DepartureDate = departureDate,
+                ReturnDate = returnDate,
+                TripType = normalizedTrip,
+                OutboundFlightId = outboundFlightId,
+                OutboundSeatId = outboundSeatId,
                 Airports = await _context.Airports.AsNoTracking().OrderBy(a => a.IataCode).ToListAsync(),
                 Flights = flights.Select(f => new FlightResultItem
                 {
                     Flight = f,
-                    AvailableEconomySeats = f.Seats.Count(s =>
-                        s.CabinClass == CabinClass.Economy && IsSeatFree(s, now)),
-                    AvailableBusinessSeats = f.Seats.Count(s =>
-                        s.CabinClass == CabinClass.Business && IsSeatFree(s, now))
+                    AvailableEconomySeats = f.Seats.Count(s => s.CabinClass == CabinClass.Economy && IsSeatFree(s, now)),
+                    AvailableBusinessSeats = f.Seats.Count(s => s.CabinClass == CabinClass.Business && IsSeatFree(s, now))
                 }).ToList()
             };
+
+            // If browsing initial round-trip results, also load matching return flights
+            if (normalizedTrip == "roundtrip" && !outboundFlightId.HasValue && !string.IsNullOrWhiteSpace(origin) && !string.IsNullOrWhiteSpace(destination))
+            {
+                var retQuery = _context.Flights
+                    .AsNoTracking()
+                    .Include(f => f.OriginAirport)
+                    .Include(f => f.DestinationAirport)
+                    .Include(f => f.Seats)
+                    .Where(f => f.IsActive
+                             && f.OriginAirport.IataCode == destination.ToUpper()
+                             && f.DestinationAirport.IataCode == origin.ToUpper());
+
+                if (returnDate.HasValue)
+                {
+                    var rStart = returnDate.Value.Date;
+                    var rEnd = rStart.AddDays(1);
+                    retQuery = retQuery.Where(f => f.DepartureTime >= rStart && f.DepartureTime < rEnd);
+                }
+
+                var returnFlights = await retQuery.OrderBy(f => f.DepartureTime).ToListAsync();
+                vm.ReturnFlights = returnFlights.Select(f => new FlightResultItem
+                {
+                    Flight = f,
+                    AvailableEconomySeats = f.Seats.Count(s => s.CabinClass == CabinClass.Economy && IsSeatFree(s, now)),
+                    AvailableBusinessSeats = f.Seats.Count(s => s.CabinClass == CabinClass.Business && IsSeatFree(s, now))
+                }).ToList();
+            }
 
             return View(vm);
         }
@@ -118,6 +155,8 @@ namespace AirlineReservationSystem.Controllers
                     .Include(b => b.User)
                     .Include(b => b.Flight).ThenInclude(f => f.OriginAirport)
                     .Include(b => b.Flight).ThenInclude(f => f.DestinationAirport)
+                    .Include(b => b.ReturnFlight!).ThenInclude(f => f.OriginAirport)
+                    .Include(b => b.ReturnFlight!).ThenInclude(f => f.DestinationAirport)
                     .Include(b => b.Tickets).ThenInclude(t => t.Seat)
                     .FirstOrDefaultAsync(b =>
                         b.Pnr == vm.Pnr &&
@@ -130,7 +169,11 @@ namespace AirlineReservationSystem.Controllers
         // Interactive Seat Map - Accessible only for Auth users
         [Authorize]
         [HttpGet]
-        public async Task<IActionResult> SelectSeat(int flightId)
+        public async Task<IActionResult> SelectSeat(int flightId,
+                                                    string? tripType = "oneway",
+                                                    DateTime? returnDate = null,
+                                                    int? outboundFlightId = null,
+                                                    int? outboundSeatId = null)
         {
             var userId = _userManager.GetUserId(User)!;
             var now = DateTime.UtcNow;
@@ -182,13 +225,34 @@ namespace AirlineReservationSystem.Controllers
             {
                 Flight = flight,
                 Seats = flight.Seats
-                    .OrderBy(s => int.Parse(s.SeatNumber[..^1]))
-                    .ThenBy(s => s.SeatNumber[^1])
-                    .ToList(),
-                CurrentUserId = userId,
-                MyLockedSeatId = myLock?.Id,
-                MyLockExpiresAtUtc = myLock?.LockedUntil
+                        .OrderBy(s => int.Parse(s.SeatNumber[..^1]))
+                        .ThenBy(s => s.SeatNumber[^1])
+                        .ToList(),
+                        CurrentUserId = userId,
+                        MyLockedSeatId = myLock?.Id,
+                        MyLockExpiresAtUtc = myLock?.LockedUntil,
+                        TripType = string.Equals(tripType, "roundtrip", StringComparison.OrdinalIgnoreCase) ? "roundtrip" : "oneway",
+                        ReturnDate = returnDate,
+                        OutboundFlightId = outboundFlightId,
+                        OutboundSeatId = outboundSeatId
             };
+
+            // If selecting the return load outbound summary for the sidebar
+            if (outboundFlightId.HasValue && outboundSeatId.HasValue)
+            {
+                var outFlight = await _context.Flights.AsNoTracking().FirstOrDefaultAsync(f => f.Id == outboundFlightId.Value);
+                var outSeat = await _context.Seats.AsNoTracking().FirstOrDefaultAsync(s => s.Id == outboundSeatId.Value);
+
+                if (outFlight == null || outSeat == null || outSeat.LockedByUserId != userId || outSeat.LockedUntil <= now)
+                {
+                    TempData["Error"] = "Your outbound seat hold has expired. Please start again.";
+                    return RedirectToAction(nameof(SelectSeat), new { flightId = outboundFlightId.Value, tripType = "roundtrip", returnDate });
+                }
+
+                vm.OutboundFlightNumber = outFlight.FlightNumber;
+                vm.OutboundSeatNumber = outSeat.SeatNumber;
+                vm.OutboundFare = outSeat.CabinClass == CabinClass.Business ? outFlight.BusinessPrice : outFlight.EconomyPrice;
+            }
 
             return View(vm);
         }
@@ -258,6 +322,42 @@ namespace AirlineReservationSystem.Controllers
             }
         }
 
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChooseReturnFlight(int outboundFlightId, int outboundSeatId, DateTime? returnDate)
+        {
+            var userId = _userManager.GetUserId(User)!;
+            var now = DateTime.UtcNow;
+
+            var outFlight = await _context.Flights
+                .AsNoTracking()
+                .Include(f => f.OriginAirport)
+                .Include(f => f.DestinationAirport)
+                .FirstOrDefaultAsync(f => f.Id == outboundFlightId && f.IsActive);
+
+            var outSeat = await _context.Seats
+                .AsNoTracking()
+                .FirstOrDefaultAsync(s => s.Id == outboundSeatId && s.FlightId == outboundFlightId);
+
+            if (outFlight == null || outSeat == null || outSeat.Status != SeatStatus.Locked || outSeat.LockedByUserId != userId || outSeat.LockedUntil <= now)
+            {
+                TempData["Error"] = "Your outbound seat hold expired. Please select your seat again.";
+                return RedirectToAction(nameof(SelectSeat), new { flightId = outboundFlightId, tripType = "roundtrip", returnDate });
+            }
+
+            // Redirect to Search reversed (Destination -> Origin) carrying outbound IDs
+            return RedirectToAction(nameof(Search), new
+            {
+                origin = outFlight.DestinationAirport.IataCode,
+                destination = outFlight.OriginAirport.IataCode,
+                departureDate = returnDate,
+                tripType = "roundtrip",
+                outboundFlightId = outFlight.Id,
+                outboundSeatId = outSeat.Id
+            });
+        }
+
         // Confirm Booking & Issue Tickets
         [Authorize]
         [HttpPost]
@@ -268,6 +368,7 @@ namespace AirlineReservationSystem.Controllers
             if (user == null) return Challenge();
 
             var now = DateTime.UtcNow;
+            bool isRoundTrip = model.ReturnFlightId.HasValue && model.ReturnSeatId.HasValue;
 
             await using var tx = await _context.Database.BeginTransactionAsync();
             try
@@ -303,9 +404,49 @@ namespace AirlineReservationSystem.Controllers
                     return RedirectToAction(nameof(SelectSeat), new { flightId = flight.Id });
                 }
 
+                // Return Flight
+                Flight? returnFlight = null;
+                Seat? returnSeat = null;
+                decimal returnFare = 0m;
+
+                if (isRoundTrip)
+                {
+                    returnFlight = await _context.Flights.FirstOrDefaultAsync(f => f.Id == model.ReturnFlightId!.Value && f.IsActive);
+                    returnSeat = await _context.Seats.FirstOrDefaultAsync(s => s.Id == model.ReturnSeatId!.Value && s.FlightId == model.ReturnFlightId!.Value);
+
+                    if (returnFlight == null || returnSeat == null)
+                    {
+                        await tx.RollbackAsync();
+                        TempData["Error"] = "Return flight or seat could not be found.";
+                        return RedirectToAction(nameof(Search));
+                    }
+
+                    bool holdsRetLock = returnSeat.Status == SeatStatus.Locked &&
+                                        returnSeat.LockedByUserId == user.Id &&
+                                        returnSeat.LockedUntil > now;
+
+                    if (!holdsRetLock)
+                    {
+                        await tx.RollbackAsync();
+                        TempData["Error"] = "Your return seat hold has expired. Please select your return seat again.";
+                        return RedirectToAction(nameof(SelectSeat), new
+                        {
+                            flightId = returnFlight.Id,
+                            tripType = "roundtrip",
+                            outboundFlightId = flight.Id,
+                            outboundSeatId = seat.Id
+                        });
+                    }
+
+                    returnFare = returnSeat.CabinClass == CabinClass.Business ? returnFlight.BusinessPrice : returnFlight.EconomyPrice;
+                }
+
                 var fare = seat.CabinClass == CabinClass.Business ? flight.BusinessPrice : flight.EconomyPrice;
+                var totalAmount = fare + returnFare;
                 var pnr = GenerateCode("EJ", 4);
                 var ticketNo = $"EJ-{DateTime.UtcNow:yyMM}-{RandomNumberGenerator.GetInt32(1000, 9999)}";
+                var passengerName = string.IsNullOrWhiteSpace(model.PassengerName) ? user.FullName : model.PassengerName.Trim();
+                var passportNo = string.IsNullOrWhiteSpace(model.PassportNumber) ? user.PassportNumber : model.PassportNumber.Trim().ToUpper();
 
                 // Occupy seat
                 seat.Status = SeatStatus.Occupied;
@@ -317,7 +458,8 @@ namespace AirlineReservationSystem.Controllers
                     Pnr = pnr,
                     UserId = user.Id,
                     FlightId = flight.Id,
-                    TotalAmount = fare,
+                    ReturnFlightId = returnFlight?.Id,
+                    TotalAmount = totalAmount,
                     Status = BookingStatus.Confirmed,
                     PaymentReference = $"PAY-{GenerateCode("", 8)}",
                     PaidAt = now,
@@ -339,13 +481,34 @@ namespace AirlineReservationSystem.Controllers
                 _context.Bookings.Add(booking);
                 _context.Tickets.Add(ticket);
 
-                // Award EJ Miles (10% of fare as points)
-                user.LoyaltyPoints += (int)Math.Round(fare * 0.10m);
+                if (isRoundTrip && returnSeat != null)
+                {
+                    returnSeat.Status = SeatStatus.Occupied;
+                    returnSeat.LockedUntil = null;
+                    returnSeat.LockedByUserId = null;
+
+                    var retTicket = new Ticket
+                    {
+                        TicketNumber = $"EJ-{DateTime.UtcNow:yyMM}-{RandomNumberGenerator.GetInt32(1000, 9999)}",
+                        Booking = booking,
+                        SeatId = returnSeat.Id,
+                        PassengerName = passengerName,
+                        PassportNumber = passportNo,
+                        CabinClass = returnSeat.CabinClass,
+                        Fare = returnFare,
+                        IssuedAt = now
+                    };
+
+                    _context.Tickets.Add(retTicket);
+                }
+
+                // Award EJ Miles (10% of total fare as points)
+                user.LoyaltyPoints += (int)Math.Round(totalAmount * 0.10m);
 
                 await _context.SaveChangesAsync();
                 await tx.CommitAsync();
 
-                TempData["Success"] = $"Booking confirmed! PNR: {pnr}";
+                TempData["Success"] = isRoundTrip ? $"Round-trip booking confirmed! PNR: {pnr}" : $"Booking confirmed! PNR: {pnr}";
                 return RedirectToAction(nameof(MyBookings));
             }
             catch (DbUpdateConcurrencyException)
@@ -367,6 +530,8 @@ namespace AirlineReservationSystem.Controllers
                 .AsNoTracking()
                 .Include(b => b.Flight).ThenInclude(f => f.OriginAirport)
                 .Include(b => b.Flight).ThenInclude(f => f.DestinationAirport)
+                .Include(b => b.ReturnFlight!).ThenInclude(f => f.OriginAirport)
+                .Include(b => b.ReturnFlight!).ThenInclude(f => f.DestinationAirport)
                 .Include(b => b.Tickets).ThenInclude(t => t.Seat)
                 .Where(b => b.UserId == userId)
                 .OrderByDescending(b => b.CreatedAt)

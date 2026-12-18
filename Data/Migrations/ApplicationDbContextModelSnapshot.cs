@@ -161,6 +161,9 @@ namespace AirlineReservationSystem.Data.Migrations
                         .HasMaxLength(8)
                         .HasColumnType("nvarchar(8)");
 
+                    b.Property<int?>("ReturnFlightId")
+                        .HasColumnType("int");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -178,6 +181,8 @@ namespace AirlineReservationSystem.Data.Migrations
 
                     b.HasIndex("Pnr")
                         .IsUnique();
+
+                    b.HasIndex("ReturnFlightId");
 
                     b.HasIndex("UserId");
 
@@ -474,6 +479,11 @@ namespace AirlineReservationSystem.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("AirlineReservationSystem.Models.Flight", "ReturnFlight")
+                        .WithMany()
+                        .HasForeignKey("ReturnFlightId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("AirlineReservationSystem.Models.ApplicationUser", "User")
                         .WithMany("Bookings")
                         .HasForeignKey("UserId")
@@ -481,6 +491,8 @@ namespace AirlineReservationSystem.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Flight");
+
+                    b.Navigation("ReturnFlight");
 
                     b.Navigation("User");
                 });
