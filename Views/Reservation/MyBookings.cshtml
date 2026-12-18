@@ -1,1 +1,252 @@
-﻿
+﻿@model List<AirlineReservationSystem.Models.Booking>
+@using static AirlineReservationSystem.Models.Enums
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "My Bookings";
+
+    var confirmedCount = Model.Count(b => b.Status == BookingStatus.Confirmed);
+    var cancelledCount = Model.Count(b => b.Status == BookingStatus.Cancelled);
+    var upcomingCount = Model.Count(b => b.Status == BookingStatus.Confirmed && b.Flight.DepartureTime >= DateTime.Now);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/mybookings.css" asp-append-version="true" />
+}
+
+<!-- ==================== HEADER & STATS ==================== -->
+<section class="ej-bookings-header">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+            <div>
+                <span class="ej-bookings-kicker mono">PASSENGER PASSES</span>
+                <h1 class="ej-bookings-title mb-0">My Bookings</h1>
+                <p class="small text-muted mb-0 mt-1">
+                    Manage your confirmed itineraries, e-tickets, and seat assignments.
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="ej-stat-pill">
+                    <span class="mono fw-bold">@upcomingCount</span>
+                    <small>Upcoming</small>
+                </div>
+                <div class="ej-stat-pill">
+                    <span class="mono fw-bold">@confirmedCount</span>
+                    <small>Confirmed</small>
+                </div>
+                <a asp-controller="Reservation" asp-action="Search" class="btn-ej-primary ej-bookings-cta text-decoration-none">
+                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Book flight
+                </a>
+            </div>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="ej-filter-tabs mt-3" role="tablist" aria-label="Filter bookings by status">
+                <button type="button" class="ej-status-tab active" data-filter="all">
+                    All <span class="mono">(@Model.Count)</span>
+                </button>
+                <button type="button" class="ej-status-tab" data-filter="confirmed">
+                    Confirmed <span class="mono">(@confirmedCount)</span>
+                </button>
+                <button type="button" class="ej-status-tab" data-filter="cancelled">
+                    Cancelled <span class="mono">(@cancelledCount)</span>
+                </button>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- ==================== BOOKINGS LIST ==================== -->
+<section class="container my-4 pb-5">
+    @if (!Model.Any())
+    {
+        <div class="ej-bookings-empty text-center">
+            <div class="ej-bookings-empty-icon">
+                <i class="bi bi-ticket-perforated" aria-hidden="true"></i>
+            </div>
+            <h2 class="ej-bookings-empty-title">No bookings yet</h2>
+            <p class="text-muted mb-3">
+                Once you reserve a seat, your PNR and e-ticket will appear here automatically.
+            </p>
+            <a asp-controller="Reservation" asp-action="Search" class="btn-ej-primary ej-empty-cta text-decoration-none">
+                Explore flights
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-column gap-3" id="bookingsList">
+            @foreach (var b in Model)
+            {
+                var f = b.Flight;
+                var duration = f.ArrivalTime - f.DepartureTime;
+                var durationText = $"{(int)duration.TotalHours}h {duration.Minutes:D2}m";
+                var dayDiff = (f.ArrivalTime.Date - f.DepartureTime.Date).Days;
+                var isCancelled = b.Status == BookingStatus.Cancelled;
+                var statusKey = isCancelled ? "cancelled" : "confirmed";
+                var canCancel = !isCancelled && f.DepartureTime > DateTime.Now;
+
+                <article class="ej-mybooking-card@(isCancelled ? " is-cancelled" : "")" data-status="@statusKey">
+                    <!-- Main Left Segment -->
+                    <div class="mb-main">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="mb-pnr mono">PNR: @b.Pnr</span>
+                                <span class="mb-status mono @(isCancelled ? "status-cancelled" : "status-confirmed")">
+                                    @b.Status.ToString().ToUpper()
+                                </span>
+                                <span class="mb-flight-chip mono">@f.FlightNumber</span>
+                            </div>
+                            <span class="small text-muted mono">
+                                @f.DepartureTime.ToString("ddd, dd MMM yyyy").ToUpper()
+                            </span>
+                        </div>
+
+                        <div class="mb-route-row">
+                            <div class="mb-endpoint">
+                                <span class="mb-time mono">@f.DepartureTime.ToString("HH:mm")</span>
+                                <span class="mb-iata mono">@f.OriginAirport.IataCode</span>
+                                <span class="mb-city">@f.OriginAirport.City</span>
+                            </div>
+
+                            <div class="mb-path" aria-hidden="true">
+                                <span class="mb-duration mono">@durationText</span>
+                                <div class="mb-line">
+                                    <span class="mb-dot"></span>
+                                    <span class="mb-dash"></span>
+                                    <i class="bi bi-airplane-fill mb-plane"></i>
+                                    <span class="mb-dash"></span>
+                                    <span class="mb-dot"></span>
+                                </div>
+                                <span class="mb-aircraft">@f.Aircraft</span>
+                            </div>
+
+                            <div class="mb-endpoint text-end">
+                                <span class="mb-time mono">
+                                    @f.ArrivalTime.ToString("HH:mm")
+                                    @if (dayDiff > 0)
+                                    {
+                                        <sup class="mb-next-day">+@dayDiff</sup>
+                                    }
+                                </span>
+                                <span class="mb-iata mono">@f.DestinationAirport.IataCode</span>
+                                <span class="mb-city">@f.DestinationAirport.City</span>
+                            </div>
+                        </div>
+
+                        <!-- Tickets Strip -->
+                        @if (b.Tickets.Any())
+                        {
+                            <div class="mb-tickets mt-3 pt-3">
+                                @foreach (var t in b.Tickets)
+                                {
+                                    <div class="mb-ticket-chip">
+                                        <div>
+                                            <strong class="d-block">@t.PassengerName</strong>
+                                            <small class="text-muted mono">@t.TicketNumber</small>
+                                        </div>
+                                        <div class="mb-ticket-meta mono">
+                                            <span class="mb-seat-tag">@t.Seat.SeatNumber</span>
+                                            <span class="text-muted">@t.CabinClass</span>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Perforation Divider -->
+                    <div class="mb-perforation" aria-hidden="true"></div>
+
+                    <!-- Right Actions Stub -->
+                    <div class="mb-stub">
+                        <div class="text-center text-lg-end">
+                            <span class="mb-stub-label d-block">TOTAL PAID</span>
+                            <span class="mb-total mono">$@b.TotalAmount.ToString("N0")</span>
+                            <small class="d-block text-muted mt-1">
+                                Booked @b.CreatedAt.ToString("dd MMM yyyy")
+                            </small>
+                        </div>
+
+                        <div class="mb-actions">
+                            <button type="button"
+                                    class="mb-btn-outline w-100"
+                                    onclick="window.print()">
+                                <i class="bi bi-printer me-1" aria-hidden="true"></i> Print pass
+                            </button>
+
+                            @if (canCancel)
+                            {
+                                <form asp-controller="Reservation"
+                                      asp-action="CancelBooking"
+                                      method="post"
+                                      class="cancel-booking-form w-100"
+                                      data-pnr="@b.Pnr">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="bookingId" value="@b.Id" />
+                                    <button type="submit" class="mb-btn-cancel w-100">
+                                        Cancel booking
+                                    </button>
+                                </form>
+                            }
+                            else if (isCancelled)
+                            {
+                                <span class="mb-cancelled-note text-center d-block small text-muted">
+                                    Seat released
+                                </span>
+                            }
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+
+        <div class="ej-bookings-no-match d-none text-center" id="noBookingsMatch">
+            No bookings match this filter.
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('.ej-status-tab').on('click', function () {
+                const filter = $(this).data('filter');
+                $('.ej-status-tab').removeClass('active');
+                $(this).addClass('active');
+
+                let visible = 0;
+                $('#bookingsList .ej-mybooking-card').each(function () {
+                    const status = $(this).data('status');
+                    const show = filter === 'all' || status === filter;
+                    $(this).toggleClass('d-none', !show);
+                    if (show) visible++;
+                });
+
+                $('#noBookingsMatch').toggleClass('d-none', visible > 0);
+            });
+
+            $('.cancel-booking-form').on('submit', function (e) {
+                e.preventDefault();
+                const form = this;
+                const pnr = $(form).data('pnr');
+
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Cancel booking ' + pnr + '?',
+                    text: 'Your reserved seat will be immediately released back to the cabin map.',
+                    showCancelButton: true,
+                    confirmButtonColor: '#D72626',
+                    cancelButtonColor: '#52525B',
+                    confirmButtonText: 'Yes, cancel booking',
+                    cancelButtonText: 'Keep booking'
+                }).then(function (result) {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+}

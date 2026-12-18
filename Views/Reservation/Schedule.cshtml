@@ -1,5 +1,197 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model List<AirlineReservationSystem.Models.Flight>
 @{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "Flight Schedule";
+
+    var hubs = Model
+        .Select(f => f.OriginAirport.IataCode)
+        .Distinct()
+        .OrderBy(c => c)
+        .ToList();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/schedule.css" asp-append-version="true" />
+}
+
+<!-- ==================== SCHEDULE HEADER ==================== -->
+<section class="ej-sched-header">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+            <div>
+                <span class="ej-sched-kicker mono">TIMETABLE &amp; DEPARTURES</span>
+                <h1 class="ej-sched-title mb-0">Flight Schedule</h1>
+                <p class="small text-muted mb-0 mt-1">
+                    Active departures across the E-JUST Air network.
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="ej-sched-count mono" id="visibleFlightCount">
+                    @Model.Count @(Model.Count == 1 ? "FLIGHT" : "FLIGHTS")
+                </span>
+                <a asp-controller="Reservation" asp-action="Search" class="btn-ej-primary ej-sched-cta text-decoration-none">
+                    Search &amp; Book
+                </a>
+            </div>
+        </div>
+
+        <!-- Quick Filter Bar -->
+        <div class="ej-sched-toolbar mt-3">
+            <div class="ej-hub-pills" role="group" aria-label="Filter by departure hub">
+                <button type="button" class="ej-hub-pill active" data-hub="ALL">All Airports</button>
+                @foreach (var hub in hubs)
+                {
+                    <button type="button" class="ej-hub-pill mono" data-hub="@hub">@hub</button>
+                }
+            </div>
+
+            <div class="ej-sched-search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="text"
+                       id="scheduleFilterInput"
+                       placeholder="Filter by flight, city, or IATA..."
+                       aria-label="Filter schedule"
+                       autocomplete="off" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== DEPARTURE BOARD TABLE ==================== -->
+<section class="container my-4 pb-5">
+    @if (!Model.Any())
+    {
+        <div class="ej-sched-empty text-center">
+            <i class="bi bi-calendar-x ej-sched-empty-icon" aria-hidden="true"></i>
+            <h2 class="ej-sched-empty-title">No scheduled flights</h2>
+            <p class="text-muted mb-0">There are currently no active flights in the timetable.</p>
+        </div>
+    }
+    else
+    {
+        <div class="ej-board-card">
+            <div class="table-responsive">
+                <table class="ej-board-table" id="scheduleTable">
+                    <thead>
+                        <tr>
+                            <th>Flight</th>
+                            <th>Route</th>
+                            <th>Departure</th>
+                            <th>Arrival</th>
+                            <th>Duration</th>
+                            <th>Aircraft</th>
+                            <th class="text-end">Economy</th>
+                            <th class="text-end">Business</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var f in Model)
+                        {
+                            var duration = f.ArrivalTime - f.DepartureTime;
+                            var durationText = $"{(int)duration.TotalHours}h {duration.Minutes:D2}m";
+                            var dayDiff = (f.ArrivalTime.Date - f.DepartureTime.Date).Days;
+                            var searchText = $"{f.FlightNumber} {f.OriginAirport.IataCode} {f.OriginAirport.City} {f.DestinationAirport.IataCode} {f.DestinationAirport.City} {f.Aircraft}".ToLowerInvariant();
+
+                            <tr data-origin="@f.OriginAirport.IataCode" data-search="@searchText">
+                                <td>
+                                    <span class="board-flight-no mono">@f.FlightNumber</span>
+                                </td>
+                                <td>
+                                    <div class="board-route">
+                                        <span class="mono fw-bold">@f.OriginAirport.IataCode</span>
+                                        <i class="bi bi-arrow-right board-arrow" aria-hidden="true"></i>
+                                        <span class="mono fw-bold">@f.DestinationAirport.IataCode</span>
+                                    </div>
+                                    <small class="text-muted d-block">
+                                        @f.OriginAirport.City to @f.DestinationAirport.City
+                                    </small>
+                                </td>
+                                <td>
+                                    <span class="mono fw-bold d-block">@f.DepartureTime.ToString("HH:mm")</span>
+                                    <small class="text-muted">@f.DepartureTime.ToString("ddd, dd MMM")</small>
+                                </td>
+                                <td>
+                                    <span class="mono fw-bold d-block">
+                                        @f.ArrivalTime.ToString("HH:mm")
+                                        @if (dayDiff > 0)
+                                        {
+                                            <sup class="board-next-day">+@dayDiff</sup>
+                                        }
+                                    </span>
+                                    <small class="text-muted">@f.ArrivalTime.ToString("ddd, dd MMM")</small>
+                                </td>
+                                <td>
+                                    <span class="mono board-duration">@durationText</span>
+                                </td>
+                                <td>
+                                    <span class="board-aircraft">@f.Aircraft</span>
+                                </td>
+                                <td class="text-end">
+                                    <span class="mono fw-bold">$@f.EconomyPrice.ToString("N0")</span>
+                                </td>
+                                <td class="text-end">
+                                    <span class="mono text-muted fw-semibold">$@f.BusinessPrice.ToString("N0")</span>
+                                </td>
+                                <td class="text-end">
+                                    <a asp-controller="Reservation"
+                                       asp-action="SelectSeat"
+                                       asp-route-flightId="@f.Id"
+                                       class="board-book-btn text-decoration-none">
+                                        Select seat
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="ej-sched-no-match d-none text-center" id="noMatchRow">
+                No flights match your current filter.
+            </div>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        $(function () {
+            let activeHub = 'ALL';
+
+            function applyFilters() {
+                const term = ($('#scheduleFilterInput').val() || '').toString().trim().toLowerCase();
+                let visibleCount = 0;
+
+                $('#scheduleTable tbody tr').each(function () {
+                    const $row = $(this);
+                    const origin = $row.data('origin');
+                    const haystack = ($row.data('search') || '').toString();
+
+                    const matchesHub = activeHub === 'ALL' || origin === activeHub;
+                    const matchesText = term === '' || haystack.indexOf(term) !== -1;
+
+                    if (matchesHub && matchesText) {
+                        $row.removeClass('d-none');
+                        visibleCount++;
+                    } else {
+                        $row.addClass('d-none');
+                    }
+                });
+
+                $('#visibleFlightCount').text(visibleCount + (visibleCount === 1 ? ' FLIGHT' : ' FLIGHTS'));
+                $('#noMatchRow').toggleClass('d-none', visibleCount > 0);
+            }
+
+            $('.ej-hub-pill').on('click', function () {
+                $('.ej-hub-pill').removeClass('active');
+                $(this).addClass('active');
+                activeHub = $(this).data('hub');
+                applyFilters();
+            });
+
+            $('#scheduleFilterInput').on('input', applyFilters);
+        });
+    </script>
 }

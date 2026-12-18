@@ -1,5 +1,210 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model AirlineReservationSystem.Models.ViewModels.BookingLookupViewModel
+@using static AirlineReservationSystem.Models.Enums
 @{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "Find My Booking";
 }
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/lookup.css" asp-append-version="true" />
+}
+
+<!-- ==================== LOOKUP HEADER & SEARCH FORM ==================== -->
+<section class="ej-lookup-header">
+    <div class="container">
+        <div class="mb-3">
+            <span class="ej-lookup-kicker mono">RESERVATION RETRIEVAL</span>
+            <h1 class="ej-lookup-title mb-0">Find my booking</h1>
+            <p class="small text-muted mb-0 mt-1">
+                Enter your 6-character PNR code and the email used during checkout.
+            </p>
+        </div>
+
+        <div class="ej-booking-widget">
+            <form asp-controller="Reservation" asp-action="Lookup" method="get" class="ej-lookup-form">
+                <div class="ej-lookup-field">
+                    <label class="ej-lookup-label" for="lookupPnr">Booking reference (PNR)</label>
+                    <input type="text"
+                           id="lookupPnr"
+                           name="pnr"
+                           value="@Model.Pnr"
+                           class="ej-lookup-input mono text-uppercase"
+                           placeholder="EJ7K92"
+                           maxlength="12"
+                           autocomplete="off"
+                           required />
+                </div>
+
+                <div class="ej-lookup-field">
+                    <label class="ej-lookup-label" for="lookupEmail">Passenger email</label>
+                    <input type="email"
+                           id="lookupEmail"
+                           name="email"
+                           value="@Model.Email"
+                           class="ej-lookup-input"
+                           placeholder="name@example.com"
+                           autocomplete="email"
+                           required />
+                </div>
+
+                <button type="submit" class="btn-ej-primary ej-lookup-submit">
+                    Find booking
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== LOOKUP RESULT ==================== -->
+<section class="container my-4 pb-5">
+    @if (!Model.Searched)
+    {
+        <div class="ej-lookup-placeholder text-center">
+            <div class="ej-lookup-icon">
+                <i class="bi bi-ticket-perforated" aria-hidden="true"></i>
+            </div>
+            <h2 class="ej-lookup-empty-title">Ready to pull up your itinerary</h2>
+            <p class="text-muted mb-0">
+                Your PNR reference was issued right after confirming your seat.
+            </p>
+        </div>
+    }
+    else if (Model.Booking == null)
+    {
+        <div class="ej-lookup-placeholder ej-lookup-notfound text-center">
+            <div class="ej-lookup-icon">
+                <i class="bi bi-search" aria-hidden="true"></i>
+            </div>
+            <h2 class="ej-lookup-empty-title">No booking found</h2>
+            <p class="text-muted mb-3">
+                We couldn't find a reservation matching PNR <strong class="mono">@Model.Pnr</strong> and <strong>@Model.Email</strong>.
+                Double-check both values and try again.
+            </p>
+            <a asp-controller="Reservation" asp-action="Search" class="ej-reset-link text-decoration-none">
+                Looking to book a new flight? Browse routes <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+            </a>
+        </div>
+    }
+    else
+    {
+        var b = Model.Booking;
+        var f = b.Flight;
+        var duration = f.ArrivalTime - f.DepartureTime;
+        var durationText = $"{(int)duration.TotalHours}h {duration.Minutes:D2}m";
+        var dayDiff = (f.ArrivalTime.Date - f.DepartureTime.Date).Days;
+        var isCancelled = b.Status == BookingStatus.Cancelled;
+
+        <div class="ej-boarding-card@(isCancelled ? " is-cancelled" : "")">
+            <!-- Main Boarding Pass Body -->
+            <div class="bp-main">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="bp-pnr mono">PNR: @b.Pnr</span>
+                        <span class="bp-status mono @(isCancelled ? "status-cancelled" : "status-confirmed")">
+                            @b.Status.ToString().ToUpper()
+                        </span>
+                    </div>
+                    <span class="bp-flight-meta mono">
+                        @f.FlightNumber • @f.Aircraft
+                    </span>
+                </div>
+
+                <!-- Route Timeline -->
+                <div class="bp-route-row">
+                    <div class="bp-endpoint">
+                        <span class="bp-time mono">@f.DepartureTime.ToString("HH:mm")</span>
+                        <span class="bp-iata mono">@f.OriginAirport.IataCode</span>
+                        <span class="bp-city">@f.OriginAirport.City</span>
+                        <span class="bp-date small text-muted">@f.DepartureTime.ToString("ddd, dd MMM yyyy")</span>
+                    </div>
+
+                    <div class="bp-path" aria-hidden="true">
+                        <span class="bp-duration mono">@durationText</span>
+                        <div class="bp-line">
+                            <span class="bp-dot"></span>
+                            <span class="bp-dash"></span>
+                            <i class="bi bi-airplane-fill bp-plane"></i>
+                            <span class="bp-dash"></span>
+                            <span class="bp-dot"></span>
+                        </div>
+                        <span class="bp-stop">Non-stop</span>
+                    </div>
+
+                    <div class="bp-endpoint text-end">
+                        <span class="bp-time mono">
+                            @f.ArrivalTime.ToString("HH:mm")
+                            @if (dayDiff > 0)
+                            {
+                                <sup class="bp-next-day">+@dayDiff</sup>
+                            }
+                        </span>
+                        <span class="bp-iata mono">@f.DestinationAirport.IataCode</span>
+                        <span class="bp-city">@f.DestinationAirport.City</span>
+                        <span class="bp-date small text-muted">@f.ArrivalTime.ToString("ddd, dd MMM yyyy")</span>
+                    </div>
+                </div>
+
+                <!-- Issued Tickets -->
+                @if (b.Tickets.Any())
+                {
+                    <div class="bp-tickets mt-4 pt-3">
+                        <span class="bp-section-label mono d-block mb-2">PASSENGER &amp; E-TICKET DETAILS</span>
+                        <div class="d-flex flex-column gap-2">
+                            @foreach (var t in b.Tickets)
+                            {
+                                <div class="bp-ticket-row">
+                                    <div>
+                                        <strong class="d-block">@t.PassengerName</strong>
+                                        <small class="text-muted mono">Passport: @t.PassportNumber</small>
+                                    </div>
+                                    <div class="text-md-center">
+                                        <span class="bp-detail-label d-block">SEAT</span>
+                                        <span class="mono fw-bold">@t.Seat.SeatNumber</span>
+                                    </div>
+                                    <div class="text-md-center">
+                                        <span class="bp-detail-label d-block">CABIN</span>
+                                        <span class="fw-semibold">@t.CabinClass</span>
+                                    </div>
+                                    <div class="text-md-end">
+                                        <span class="bp-detail-label d-block">E-TICKET</span>
+                                        <span class="mono fw-semibold">@t.TicketNumber</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Perforation Divider -->
+            <div class="bp-perforation" aria-hidden="true"></div>
+
+            <!-- Right Receipt Stub -->
+            <div class="bp-stub">
+                <div class="bp-stub-block">
+                    <span class="bp-detail-label d-block">TOTAL PAID</span>
+                    <span class="bp-total mono">$@b.TotalAmount.ToString("N0")</span>
+                </div>
+
+                <div class="bp-stub-block">
+                    <span class="bp-detail-label d-block">PAYMENT REF</span>
+                    <span class="mono small fw-semibold">@(b.PaymentReference ?? "—")</span>
+                </div>
+
+                <div class="bp-stub-block">
+                    <span class="bp-detail-label d-block">BOOKED ON</span>
+                    <span class="small">@b.CreatedAt.ToString("dd MMM yyyy, HH:mm")</span>
+                </div>
+
+                <div class="bp-stub-actions mt-2">
+                    <button type="button" class="bp-print-btn w-100" onclick="window.print()">
+                        <i class="bi bi-printer me-1" aria-hidden="true"></i> Print pass
+                    </button>
+                    <a asp-controller="Reservation" asp-action="Search" class="bp-new-link text-center d-block mt-2">
+                        Book another flight
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</section>
