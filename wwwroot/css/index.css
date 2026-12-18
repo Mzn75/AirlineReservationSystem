@@ -21,12 +21,19 @@
 
 .search-bar .btn-ej-primary {
     grid-area: submit;
+    height: 42px;
+    padding: 0 1.4rem;
+    white-space: nowrap;
 }
 
 .search-bar--inquiry {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
     grid-template-areas: none;
 }
+
+    .search-bar--inquiry .btn-ej-primary {
+        grid-area: auto;
+    }
 
 .search-bar .field {
     min-width: 0;
@@ -76,12 +83,6 @@
     .field-dropdown-btn::after {
         margin-inline-start: auto;
     }
-
-.search-bar .btn-ej-primary {
-    height: 42px;
-    padding: 0 1.4rem;
-    white-space: nowrap;
-}
 
 .swap-btn {
     grid-area: swap;
@@ -335,14 +336,6 @@
     }
 }
 
-.search-bar input[type="date"]::-webkit-calendar-picker-indicator {
-    opacity: 0.55;
-    cursor: pointer;
-}
-
-    .search-bar input[type="date"]::-webkit-calendar-picker-indicator:hover {
-        opacity: 1;
-    }
 /* ==================== DATE PICKER (flatpickr) ==================== */
 .flatpickr-calendar {
     font-family: var(--font-body);

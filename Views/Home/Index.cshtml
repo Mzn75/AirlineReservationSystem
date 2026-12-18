@@ -2,32 +2,21 @@
 @{
     Layout = "_PublicLayout";
     ViewData["Title"] = "Egypt to Japan & Beyond";
-    var airports = new[] {
-        (Code: "HBE", City: "Alexandria", Name: "Borg El Arab International"),
-        (Code: "CAI", City: "Cairo",      Name: "Cairo International"),
-        (Code: "NRT", City: "Tokyo",      Name: "Narita International"),
-        (Code: "DXB", City: "Dubai",      Name: "Dubai International"),
-        (Code: "JED", City: "Jeddah",     Name: "King Abdulaziz International"),
-        (Code: "LHR", City: "London",     Name: "Heathrow")
-    };
-    var origin = airports[0];
-    var dest = airports[2];
 
-    var routes = new[] {
-        (From: "HBE", FromCity: "Alexandria", To: "NRT", ToCity: "Tokyo",  Flight: "EJ-101", Note: "Non-stop", Price: 640),
-        (From: "CAI", FromCity: "Cairo",      To: "DXB", ToCity: "Dubai",  Flight: "EJ-204", Note: "Daily",    Price: 240),
-        (From: "CAI", FromCity: "Cairo",      To: "LHR", ToCity: "London", Flight: "EJ-308", Note: "Flagship", Price: 390)
-    };
+    var origin = Model.Airports.FirstOrDefault(a => a.IataCode == "HBE") ?? Model.Airports.FirstOrDefault();
+    var dest = Model.Airports.FirstOrDefault(a => a.IataCode == "NRT")
+               ?? Model.Airports.LastOrDefault(a => a.IataCode != origin?.IataCode)
+               ?? origin;
 
-    var minDate = DateTime.Today.ToString("yyyy-MM-dd");
     var defaultDate = DateTime.Today.AddDays(7).ToString("yyyy-MM-dd");
 }
 
 <section class="ej-hero">
     <div class="container position-relative z-2 text-center">
+        <span class="ej-hero-kicker mono">E-JUST AIR • EGYPT ⇄ WORLD</span>
         <h1 class="ej-hero-title">Fly Alexandria to Tokyo non-stop</h1>
         <p class="ej-hero-sub">
-            Flights from Borg El Arab and Cairo to Tokyo, Dubai, Jeddah and London.
+            Connections from Borg El Arab to Everywhere.
         </p>
     </div>
 </section>
@@ -50,15 +39,27 @@
             <form asp-controller="Reservation" asp-action="Search" method="get" class="search-bar">
                 <div class="field field--origin dropdown">
                     <span class="field-label" id="homeOriginLabel">From</span>
-                    <input type="hidden" name="origin" id="homeOriginVal" value="@origin.Code" />
+                    <input type="hidden" name="origin" id="homeOriginVal" value="@origin?.IataCode" />
                     <button class="field-dropdown-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="homeOriginLabel homeOriginText">
-                        <span class="iata-pill mono" id="homeOriginCode">@origin.Code</span>
-                        <span class="text-truncate" id="homeOriginText">@origin.City</span>
+                        <span class="iata-pill mono" id="homeOriginCode">@origin?.IataCode</span>
+                        <span class="text-truncate" id="homeOriginText">@origin?.City</span>
                     </button>
                     <ul class="dropdown-menu airport-menu shadow-sm">
                         @foreach (var airport in Model.Airports)
                         {
-                            <li><button type="button" class="dropdown-item airport-opt@(airport.IataCode == origin.Code ? " active" : "")" data-target="homeOrigin" data-code="@airport.IataCode" data-city="@airport.City"><span class="opt-code mono">@airport.IataCode</span><span><strong class="d-block">@airport.City</strong><small class="text-muted">@airport.Name</small></span></button></li>
+                            <li>
+                                <button type="button"
+                                        class="dropdown-item airport-opt@(airport.IataCode == origin?.IataCode ? " active" : "")"
+                                        data-target="homeOrigin"
+                                        data-code="@airport.IataCode"
+                                        data-city="@airport.City">
+                                    <span class="opt-code mono">@airport.IataCode</span>
+                                    <span>
+                                        <strong class="d-block">@airport.City</strong>
+                                        <small class="text-muted">@airport.Name</small>
+                                    </span>
+                                </button>
+                            </li>
                         }
                     </ul>
                 </div>
@@ -69,15 +70,27 @@
 
                 <div class="field field--dest dropdown">
                     <span class="field-label" id="homeDestLabel">To</span>
-                    <input type="hidden" name="destination" id="homeDestVal" value="@dest.Code" />
+                    <input type="hidden" name="destination" id="homeDestVal" value="@dest?.IataCode" />
                     <button class="field-dropdown-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="homeDestLabel homeDestText">
-                        <span class="iata-pill mono" id="homeDestCode">@dest.Code</span>
-                        <span class="text-truncate" id="homeDestText">@dest.City</span>
+                        <span class="iata-pill mono" id="homeDestCode">@dest?.IataCode</span>
+                        <span class="text-truncate" id="homeDestText">@dest?.City</span>
                     </button>
                     <ul class="dropdown-menu airport-menu shadow-sm">
-                        @foreach (var a in airports)
+                        @foreach (var airport in Model.Airports)
                         {
-                            <li><button type="button" class="dropdown-item airport-opt@(a.Code == dest.Code ? " active" : "")" data-target="homeDest" data-code="@a.Code" data-city="@a.City"><span class="opt-code mono">@a.Code</span><span><strong class="d-block">@a.City</strong><small class="text-muted">@a.Name</small></span></button></li>
+                            <li>
+                                <button type="button"
+                                        class="dropdown-item airport-opt@(airport.IataCode == dest?.IataCode ? " active" : "")"
+                                        data-target="homeDest"
+                                        data-code="@airport.IataCode"
+                                        data-city="@airport.City">
+                                    <span class="opt-code mono">@airport.IataCode</span>
+                                    <span>
+                                        <strong class="d-block">@airport.City</strong>
+                                        <small class="text-muted">@airport.Name</small>
+                                    </span>
+                                </button>
+                            </li>
                         }
                     </ul>
                 </div>
@@ -107,43 +120,18 @@
     </div>
 </section>
 
-<section class="container mt-5">
-    <div class="d-flex justify-content-between align-items-end mb-3">
-        <div>
-            <h2 class="ej-section-title mb-0">Routes from Egypt</h2>
-            <p class="small text-muted mb-0">Winter 2026 schedule</p>
-        </div>
-        <a asp-controller="Reservation" asp-action="Search" class="ej-see-all text-decoration-none">See all flights</a>
-    </div>
-
-    <ul class="route-board">
-        @foreach (var r in routes)
-        {
-            <li>
-                <a class="route-row" asp-controller="Reservation" asp-action="Search" asp-route-origin="@r.From" asp-route-destination="@r.To"
-                   aria-label="Search flights from @r.FromCity to @r.ToCity">
-                    <span class="route-codes">@r.From <i class="bi bi-airplane" aria-hidden="true"></i> @r.To</span>
-                    <span class="route-cities">@r.FromCity to @r.ToCity<small>@r.Note</small></span>
-                    <span class="route-flight">@r.Flight</span>
-                    <span class="route-price"><small>Economy from</small>$@r.Price</span>
-                </a>
-            </li>
-        }
-    </ul>
-</section>
-
 <section class="container mt-5 mb-5">
     <dl class="service-list">
         <div>
-            <dt>Choose your seat</dt>
-            <dd>Pick a window or aisle on the live cabin map. Your seat is held for 10 minutes.</dd>
+            <dt><i class="bi bi-check2-circle"></i> Choose your seat</dt>
+            <dd>Pick on the live cabin map. Your seat is held for 10 minutes.</dd>
         </div>
         <div>
-            <dt>EJ Miles</dt>
+            <dt><i class="bi bi-geo-alt"></i> EJ Miles</dt>
             <dd>Miles are added automatically to every confirmed booking.</dd>
         </div>
         <div>
-            <dt>Support, 24/7</dt>
+            <dt><i class="bi bi-headset"></i> Support, 24/7</dt>
             <dd>Call <strong>19840</strong> or manage your booking online.</dd>
         </div>
     </dl>
@@ -183,8 +171,6 @@
                 const target = $(this).data('target');
                 const other = target === 'homeOrigin' ? 'homeDest' : 'homeOrigin';
                 const code = $(this).data('code');
-                // Choosing the airport already set in the other field swaps the two,
-                // so origin and destination can never match.
                 if ($('#' + other + 'Val').val() === code) { swap(); return; }
                 setAirport(target, code, $(this).data('city'));
             });
@@ -193,10 +179,10 @@
 
             const fp = flatpickr('#homeDate', {
                 minDate: 'today',
-                dateFormat: 'Y-m-d',   // what the server receives
-                altInput: true,        // what the person sees
+                dateFormat: 'Y-m-d',
+                altInput: true,
                 altFormat: 'D, d M Y',
-                disableMobile: true    // same themed calendar on phones
+                disableMobile: true
             });
             fp.altInput.id = 'homeDateVisible';
             $('label[for="homeDate"]').attr('for', 'homeDateVisible');
