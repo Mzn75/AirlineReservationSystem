@@ -1,0 +1,173 @@
+﻿@model AirlineReservationSystem.Models.ViewModels.AdminBookingsPageViewModel
+@using static AirlineReservationSystem.Models.Enums
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Passenger Bookings";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+
+<section class="adm-hero">
+    <div class="container">
+        <span class="adm-kicker mono">RESERVATION MANIFEST</span>
+        <h1 class="adm-title">Passenger Bookings</h1>
+        <p class="adm-sub">Search PNRs, inspect outbound &amp; return e-tickets, or release reserved seats.</p>
+    </div>
+</section>
+
+<section class="container my-4 pb-5">
+    <!-- Search Bar -->
+    <form asp-action="Bookings" method="get" class="adm-filter-bar mb-4">
+        <div class="adm-field" style="flex: 2 1 280px;">
+            <label for="bQuery">Search PNR, flight, passenger, or passport</label>
+            <input type="text" name="q" id="bQuery" value="@Model.Query" class="adm-input mono" placeholder="EJ7K92, EJ101, or name..." />
+        </div>
+
+        <div class="adm-field" style="flex: 1 1 160px;">
+            <label for="bStatus">Status</label>
+            <select name="status" id="bStatus" class="adm-select">
+                <option value="all" selected="@(Model.StatusFilter == "all")">All bookings</option>
+                <option value="confirmed" selected="@(Model.StatusFilter == "confirmed")">Confirmed</option>
+                <option value="cancelled" selected="@(Model.StatusFilter == "cancelled")">Cancelled</option>
+            </select>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="adm-btn-dark" style="height: 38px;">Search</button>
+            <a asp-action="Bookings" class="adm-btn-ghost" style="height: 38px;">Reset</a>
+        </div>
+    </form>
+
+    <!-- Bookings Table -->
+    <div class="adm-panel">
+        <div class="adm-panel-head">
+            <h2 class="adm-panel-title">All Reservations</h2>
+            <span class="mono small text-muted">@Model.Bookings.Count RECORD(S)</span>
+        </div>
+
+        <div class="adm-table-wrap">
+            <table class="adm-table">
+                <thead>
+                    <tr>
+                        <th>PNR &amp; Status</th>
+                        <th>Itinerary</th>
+                        <th>Tickets &amp; Seats</th>
+                        <th>Total Paid</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Bookings.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No bookings match your search.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var b in Model.Bookings)
+                        {
+                            var isCancelled = b.Status == BookingStatus.Cancelled;
+                            var isRoundTrip = b.ReturnFlight != null;
+
+                            <tr>
+                                <td>
+                                    <strong class="mono">@b.Pnr</strong>
+                                    <div class="d-flex gap-1 mt-1 flex-wrap">
+                                        <span class="adm-status-chip mono @(isCancelled ? "is-cancelled" : "is-confirmed")">
+                                            @b.Status
+                                        </span>
+                                        @if (isRoundTrip)
+                                        {
+                                            <span class="adm-status-chip mono is-roundtrip">ROUND-TRIP</span>
+                                        }
+                                    </div>
+                                    <small class="d-block text-muted mt-1 mono">@b.CreatedAt.ToString("dd MMM yyyy, HH:mm")</small>
+                                </td>
+
+                                <td class="mono small">
+                                    <div>
+                                        <strong>@b.Flight.FlightNumber</strong>:
+                                        @b.Flight.OriginAirport.IataCode → @b.Flight.DestinationAirport.IataCode
+                                        <span class="text-muted">(@b.Flight.DepartureTime.ToString("dd MMM"))</span>
+                                    </div>
+                                    @if (isRoundTrip)
+                                    {
+                                        <div class="text-danger mt-1">
+                                            <strong>@b.ReturnFlight!.FlightNumber</strong>:
+                                            @b.ReturnFlight.OriginAirport.IataCode → @b.ReturnFlight.DestinationAirport.IataCode
+                                            <span class="text-muted">(@b.ReturnFlight.DepartureTime.ToString("dd MMM"))</span>
+                                        </div>
+                                    }
+                                </td>
+
+                                <td>
+                                    @foreach (var t in b.Tickets)
+                                    {
+                                        var leg = isRoundTrip
+                                            ? (t.Seat.FlightId == b.ReturnFlightId ? "RET" : "OUT")
+                                            : null;
+
+                                        <div class="small mb-1">
+                                            <strong>@t.PassengerName</strong>
+                                            @if (leg != null)
+                                            {
+                                                <span class="mono text-danger ms-1">[@leg]</span>
+                                            }
+                                            <span class="mono text-muted ms-1">• @t.Seat.SeatNumber (@t.CabinClass)</span>
+                                        </div>
+                                    }
+                                </td>
+
+                                <td class="mono">
+                                    <strong>$@b.TotalAmount.ToString("N0")</strong>
+                                    <small class="d-block text-muted">@(b.PaymentReference ?? "—")</small>
+                                </td>
+
+                                <td class="text-end">
+                                    @if (!isCancelled)
+                                    {
+                                        <form asp-action="CancelBooking" method="post" class="d-inline js-admin-cancel"
+                                              data-pnr="@b.Pnr">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="bookingId" value="@b.Id" />
+                                            <button type="submit" class="adm-btn-ghost adm-btn-danger">
+                                                Cancel &amp; Release
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="small text-muted mono">RELEASED</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('.js-admin-cancel').on('submit', function (e) {
+                e.preventDefault();
+                const form = this;
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Cancel PNR ' + $(form).data('pnr') + '?',
+                    text: 'This immediately releases all assigned outbound/return seat(s) back to the cabin map.',
+                    showCancelButton: true,
+                    confirmButtonColor: '#D72626',
+                    cancelButtonColor: '#52525B',
+                    confirmButtonText: 'Yes, cancel booking'
+                }).then(r => { if (r.isConfirmed) form.submit(); });
+            });
+        });
+    </script>
+}

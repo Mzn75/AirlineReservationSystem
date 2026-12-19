@@ -1,0 +1,320 @@
+﻿@model AirlineReservationSystem.Models.ViewModels.AdminFlightsPageViewModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Flight Schedules";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+
+<section class="adm-hero">
+    <div class="container d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <span class="adm-kicker mono">SCHEDULE MANAGEMENT</span>
+            <h1 class="adm-title">Flight Schedules</h1>
+            <p class="adm-sub">Create routes with automatic 2–2 cabin seat generation, adjust fares, and monitor occupancy.</p>
+        </div>
+
+        <button type="button" class="adm-btn-primary" data-bs-toggle="modal" data-bs-target="#createFlightModal">
+            <i class="bi bi-plus-lg"></i> Add Flight
+        </button>
+    </div>
+</section>
+
+<section class="container my-4 pb-5">
+    <!-- Filter Bar -->
+    <form asp-action="Flights" method="get" class="adm-filter-bar mb-4">
+        <div class="adm-field">
+            <label for="fOrigin">Origin</label>
+            <select name="origin" id="fOrigin" class="adm-select">
+                <option value="">All hubs</option>
+                @foreach (var a in Model.Airports)
+                {
+                    <option value="@a.IataCode" selected="@(Model.Origin == a.IataCode)">@a.IataCode — @a.City</option>
+                }
+            </select>
+        </div>
+
+        <div class="adm-field">
+            <label for="fDest">Destination</label>
+            <select name="destination" id="fDest" class="adm-select">
+                <option value="">All hubs</option>
+                @foreach (var a in Model.Airports)
+                {
+                    <option value="@a.IataCode" selected="@(Model.Destination == a.IataCode)">@a.IataCode — @a.City</option>
+                }
+            </select>
+        </div>
+
+        <div class="adm-field">
+            <label for="fDate">Date</label>
+            <input type="date" name="departureDate" id="fDate" value="@(Model.DepartureDate?.ToString("yyyy-MM-dd"))" class="adm-input" />
+        </div>
+
+        <div class="adm-field">
+            <label for="fStatus">Window</label>
+            <select name="status" id="fStatus" class="adm-select">
+                <option value="all" selected="@(Model.StatusFilter == "all")">All flights</option>
+                <option value="upcoming" selected="@(Model.StatusFilter == "upcoming")">Upcoming only</option>
+                <option value="past" selected="@(Model.StatusFilter == "past")">Past only</option>
+            </select>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="adm-btn-dark" style="height: 38px;">Filter</button>
+            <a asp-action="Flights" class="adm-btn-ghost" style="height: 38px;">Reset</a>
+        </div>
+    </form>
+
+    <!-- Flights Table -->
+    <div class="adm-panel">
+        <div class="adm-panel-head">
+            <h2 class="adm-panel-title">Scheduled Flights</h2>
+            <span class="mono small text-muted">@Model.Flights.Count FLIGHT(S)</span>
+        </div>
+
+        <div class="adm-table-wrap">
+            <table class="adm-table">
+                <thead>
+                    <tr>
+                        <th>Flight</th>
+                        <th>Route</th>
+                        <th>Departure → Arrival</th>
+                        <th>Fares</th>
+                        <th>Occupancy</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Flights.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">No flights match these filters.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var row in Model.Flights)
+                        {
+                            var f = row.Flight;
+                            <tr>
+                                <td>
+                                    <strong class="mono">@f.FlightNumber</strong>
+                                    <small class="d-block text-muted">@f.Aircraft</small>
+                                </td>
+                                <td>
+                                    <span class="adm-iata-badge mono">@f.OriginAirport.IataCode</span>
+                                    <i class="bi bi-arrow-right mx-1 text-muted"></i>
+                                    <span class="adm-iata-badge mono">@f.DestinationAirport.IataCode</span>
+                                    <small class="d-block text-muted mt-1">@f.OriginAirport.City to @f.DestinationAirport.City</small>
+                                </td>
+                                <td class="mono small">
+                                    <strong>@f.DepartureTime.ToString("ddd, dd MMM yyyy")</strong>
+                                    <span class="d-block text-muted">
+                                        @f.DepartureTime.ToString("HH:mm") → @f.ArrivalTime.ToString("HH:mm")
+                                    </span>
+                                </td>
+                                <td class="mono small">
+                                    <div>Eco: <strong>$@f.EconomyPrice.ToString("N0")</strong></div>
+                                    <div class="text-muted">Bus: $@f.BusinessPrice.ToString("N0")</div>
+                                </td>
+                                <td class="adm-occ">
+                                    <div class="adm-occ-track">
+                                        <div class="adm-occ-fill@(row.OccupancyPercent >= 80 ? " is-high" : "")"
+                                             style="width: @row.OccupancyPercent%;"></div>
+                                    </div>
+                                    <small class="mono text-muted">@row.OccupiedSeats / @row.TotalSeats (@row.OccupancyPercent%)</small>
+                                    @if (row.LockedSeats > 0)
+                                    {
+                                        <span class="adm-status-chip mono is-hold ms-1">@row.LockedSeats HELD</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        <button type="button"
+                                                class="adm-btn-ghost js-edit-flight"
+                                                data-id="@f.Id"
+                                                data-number="@f.FlightNumber"
+                                                data-aircraft="@f.Aircraft"
+                                                data-dep="@f.DepartureTime.ToString("yyyy-MM-ddTHH:mm")"
+                                                data-arr="@f.ArrivalTime.ToString("yyyy-MM-ddTHH:mm")"
+                                                data-eco="@f.EconomyPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                                data-bus="@f.BusinessPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#editFlightModal">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </button>
+
+                                        <form asp-action="DeleteFlight" method="post" class="d-inline js-confirm-delete"
+                                              data-label="flight @f.FlightNumber">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@f.Id" />
+                                            <button type="submit" class="adm-btn-ghost adm-btn-danger" @(row.BookingsCount > 0 ? "disabled title=Has_confirmed_bookings" : "")>
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== CREATE FLIGHT MODAL ==================== -->
+<div class="modal fade adm-modal" id="createFlightModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-action="CreateFlight" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Create New Flight</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold mono">FLIGHT NUMBER</label>
+                            <input type="text" name="FlightNumber" class="adm-input mono text-uppercase" placeholder="EJ305" required maxlength="12" />
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label small fw-bold mono">AIRCRAFT</label>
+                            <input type="text" name="Aircraft" class="adm-input" value="Airbus A350-900" required />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold mono">CABIN ROWS (2–2)</label>
+                            <input type="number" name="TotalRows" class="adm-input mono" value="10" min="4" max="30" required />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mono">ORIGIN HUB</label>
+                            <select name="OriginAirportId" class="adm-select" required>
+                                @foreach (var a in Model.Airports)
+                                {
+                                    <option value="@a.Id">@a.IataCode — @a.City (@a.Name)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mono">DESTINATION HUB</label>
+                            <select name="DestinationAirportId" class="adm-select" required>
+                                @foreach (var a in Model.Airports)
+                                {
+                                    <option value="@a.Id">@a.IataCode — @a.City (@a.Name)</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mono">DEPARTURE TIME</label>
+                            <input type="datetime-local" name="DepartureTime" class="adm-input mono"
+                                   value="@DateTime.Today.AddDays(7).AddHours(9).ToString("yyyy-MM-ddTHH:mm")" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mono">ARRIVAL TIME</label>
+                            <input type="datetime-local" name="ArrivalTime" class="adm-input mono"
+                                   value="@DateTime.Today.AddDays(7).AddHours(14).ToString("yyyy-MM-ddTHH:mm")" required />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mono">ECONOMY PRICE (USD)</label>
+                            <input type="number" name="EconomyPrice" step="0.01" class="adm-input mono" value="450" min="1" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mono">BUSINESS PRICE (USD)</label>
+                            <input type="number" name="BusinessPrice" step="0.01" class="adm-input mono" value="1450" min="1" required />
+                        </div>
+                    </div>
+                    <p class="small text-muted mb-0 mt-3">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Rows 1–2 are automatically assigned to <strong>Business Class</strong>; rows 3+ become <strong>Economy Class</strong>.
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="adm-btn-ghost" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="adm-btn-primary">Create Flight &amp; Generate Seats</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== EDIT FLIGHT MODAL ==================== -->
+<div class="modal fade adm-modal" id="editFlightModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-action="EditFlight" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" id="editFlightId" />
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Flight <span id="editFlightNumberLabel" class="mono text-danger"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label small fw-bold mono">AIRCRAFT</label>
+                            <input type="text" name="Aircraft" id="editAircraft" class="adm-input" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mono">DEPARTURE TIME</label>
+                            <input type="datetime-local" name="DepartureTime" id="editDeparture" class="adm-input mono" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mono">ARRIVAL TIME</label>
+                            <input type="datetime-local" name="ArrivalTime" id="editArrival" class="adm-input mono" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mono">ECONOMY PRICE (USD)</label>
+                            <input type="number" name="EconomyPrice" id="editEcoPrice" step="0.01" class="adm-input mono" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mono">BUSINESS PRICE (USD)</label>
+                            <input type="number" name="BusinessPrice" id="editBusPrice" step="0.01" class="adm-input mono" required />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="adm-btn-ghost" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="adm-btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('.js-edit-flight').on('click', function () {
+                const $b = $(this);
+                $('#editFlightId').val($b.data('id'));
+                $('#editFlightNumberLabel').text($b.data('number'));
+                $('#editAircraft').val($b.data('aircraft'));
+                $('#editDeparture').val($b.data('dep'));
+                $('#editArrival').val($b.data('arr'));
+                $('#editEcoPrice').val($b.data('eco'));
+                $('#editBusPrice').val($b.data('bus'));
+            });
+
+            $('.js-confirm-delete').on('submit', function (e) {
+                e.preventDefault();
+                const form = this;
+                const label = $(form).data('label');
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Delete ' + label + '?',
+                    text: 'This permanently removes the flight and its seat map.',
+                    showCancelButton: true,
+                    confirmButtonColor: '#D72626',
+                    cancelButtonColor: '#52525B',
+                    confirmButtonText: 'Yes, delete'
+                }).then(r => { if (r.isConfirmed) form.submit(); });
+            });
+        });
+    </script>
+}

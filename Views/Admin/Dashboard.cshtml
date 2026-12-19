@@ -1,0 +1,183 @@
+﻿@model AirlineReservationSystem.Models.ViewModels.AdminDashboardViewModel
+@using static AirlineReservationSystem.Models.Enums
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Operations Overview";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+
+<section class="adm-hero">
+    <div class="container d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <span class="adm-kicker mono">
+                <span class="adm-live-dot" aria-hidden="true"></span>
+                E-JUST AIR • OPERATIONS CONTROL
+            </span>
+            <h1 class="adm-title">Operations Overview</h1>
+            <p class="adm-sub">Live snapshot of revenue, seat load factor, active holds, and upcoming departures.</p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="Flights" class="adm-btn-primary">
+                <i class="bi bi-plus-lg"></i> Manage Flights
+            </a>
+            <a asp-action="Bookings" class="adm-btn-dark" style="border-color: rgba(255,255,255,0.22);">
+                <i class="bi bi-ticket-perforated"></i> Bookings
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="container my-4 pb-5">
+    <!-- KPI Strip -->
+    <div class="adm-kpi-grid mb-4">
+        <div class="adm-kpi-card is-accent">
+            <span class="adm-kpi-label mono">Confirmed Revenue</span>
+            <div class="adm-kpi-value mono">$@Model.TotalRevenue.ToString("N0")</div>
+            <span class="adm-kpi-meta">@Model.ConfirmedBookingsCount confirmed bookings</span>
+        </div>
+
+        <div class="adm-kpi-card">
+            <span class="adm-kpi-label mono">Seat Load Factor</span>
+            <div class="adm-kpi-value mono">@Model.LoadFactorPercent%</div>
+            <span class="adm-kpi-meta">@Model.OccupiedSeatsCount / @Model.TotalSeatsCount seats sold</span>
+        </div>
+
+        <div class="adm-kpi-card">
+            <span class="adm-kpi-label mono">Upcoming Flights</span>
+            <div class="adm-kpi-value mono">@Model.ActiveFlightsCount</div>
+            <span class="adm-kpi-meta">Scheduled departures ahead</span>
+        </div>
+
+        <div class="adm-kpi-card">
+            <span class="adm-kpi-label mono">Live Seat Holds</span>
+            <div class="adm-kpi-value mono">@Model.ActiveSeatLocksCount</div>
+            <span class="adm-kpi-meta">@Model.CancelledBookingsCount cancelled total</span>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Upcoming Departures -->
+        <div class="col-lg-7">
+            <div class="adm-panel h-100">
+                <div class="adm-panel-head">
+                    <h2 class="adm-panel-title">Next Departures</h2>
+                    <a asp-action="Flights" class="adm-btn-ghost">View all <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <div class="adm-table-wrap">
+                    <table class="adm-table">
+                        <thead>
+                            <tr>
+                                <th>Flight</th>
+                                <th>Route</th>
+                                <th>Departure</th>
+                                <th>Load</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.UpcomingFlights.Any())
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">No upcoming flights scheduled.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var row in Model.UpcomingFlights)
+                                {
+                                    var f = row.Flight;
+                                    <tr>
+                                        <td>
+                                            <strong class="mono">@f.FlightNumber</strong>
+                                            <small class="d-block text-muted">@f.Aircraft</small>
+                                        </td>
+                                        <td>
+                                            <span class="adm-iata-badge mono">@f.OriginAirport.IataCode</span>
+                                            <i class="bi bi-arrow-right mx-1 text-muted"></i>
+                                            <span class="adm-iata-badge mono">@f.DestinationAirport.IataCode</span>
+                                        </td>
+                                        <td class="mono">
+                                            @f.DepartureTime.ToString("dd MMM")
+                                            <small class="d-block text-muted">@f.DepartureTime.ToString("HH:mm")</small>
+                                        </td>
+                                        <td class="adm-occ">
+                                            <div class="adm-occ-track">
+                                                <div class="adm-occ-fill@(row.OccupancyPercent >= 80 ? " is-high" : "")"
+                                                     style="width: @row.OccupancyPercent%;"></div>
+                                            </div>
+                                            <small class="mono text-muted">
+                                                @row.OccupiedSeats/@row.TotalSeats
+                                                @if (row.LockedSeats > 0)
+                                                {
+                                                    <span class="text-warning fw-semibold"> (@row.LockedSeats held)</span>
+                                                }
+                                            </small>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Bookings -->
+        <div class="col-lg-5">
+            <div class="adm-panel h-100">
+                <div class="adm-panel-head">
+                    <h2 class="adm-panel-title">Recent Bookings</h2>
+                    <a asp-action="Bookings" class="adm-btn-ghost">All <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <div class="adm-table-wrap">
+                    <table class="adm-table">
+                        <thead>
+                            <tr>
+                                <th>PNR</th>
+                                <th>Route</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.RecentBookings.Any())
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted py-4">No bookings yet.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var b in Model.RecentBookings)
+                                {
+                                    var isCancelled = b.Status == BookingStatus.Cancelled;
+                                    <tr>
+                                        <td>
+                                            <strong class="mono">@b.Pnr</strong>
+                                            <div class="d-flex gap-1 mt-1 flex-wrap">
+                                                <span class="adm-status-chip mono @(isCancelled ? "is-cancelled" : "is-confirmed")">
+                                                    @b.Status
+                                                </span>
+                                                @if (b.ReturnFlight != null)
+                                                {
+                                                    <span class="adm-status-chip mono is-roundtrip">RT</span>
+                                                }
+                                            </div>
+                                        </td>
+                                        <td class="mono small">
+                                            @b.Flight.OriginAirport.IataCode → @b.Flight.DestinationAirport.IataCode
+                                            <small class="d-block text-muted">@b.CreatedAt.ToString("dd MMM, HH:mm")</small>
+                                        </td>
+                                        <td class="text-end mono fw-bold">$@b.TotalAmount.ToString("N0")</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

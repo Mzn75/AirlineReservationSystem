@@ -1,0 +1,456 @@
+﻿/* ==================== ADMIN OPERATIONS PORTAL ==================== */
+.adm-hero {
+    background: #121212;
+    background-image: radial-gradient(rgba(246, 245, 241, 0.08) 1px, transparent 1px);
+    background-size: 20px 20px;
+    color: #F6F5F1;
+    padding: 2rem 0 2.25rem;
+    border-bottom: 3px solid #D72626;
+}
+
+.adm-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #FF6B6B;
+    text-transform: uppercase;
+    margin-bottom: 0.35rem;
+}
+
+.adm-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22C55E;
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+    animation: admPulse 2s infinite;
+}
+
+@keyframes admPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65);
+    }
+
+    70% {
+        box-shadow: 0 0 0 7px rgba(34, 197, 94, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+    }
+}
+
+.adm-title {
+    font-family: var(--font-display, 'Syne', sans-serif);
+    font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0;
+    color: #FFFFFF;
+}
+
+.adm-sub {
+    color: rgba(246, 245, 241, 0.68);
+    font-size: 0.9rem;
+    margin: 0.25rem 0 0;
+}
+
+/* ==================== KPI GRID ==================== */
+.adm-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.adm-kpi-card {
+    background: #FFFFFF;
+    border: 1px solid #E4E4E7;
+    border-radius: 14px;
+    padding: 1.15rem 1.25rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+    .adm-kpi-card:hover {
+        transform: translateY(-2px);
+        border-color: #121212;
+    }
+
+    .adm-kpi-card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: #121212;
+    }
+
+    .adm-kpi-card.is-accent::before {
+        background: #D72626;
+    }
+
+.adm-kpi-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #71717A;
+    text-transform: uppercase;
+}
+
+.adm-kpi-value {
+    font-size: clamp(1.5rem, 2.4vw, 1.95rem);
+    font-weight: 700;
+    color: #121212;
+    line-height: 1.15;
+    margin: 0.35rem 0 0.2rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.adm-kpi-meta {
+    font-size: 0.78rem;
+    color: #52525B;
+}
+
+/* ==================== PANELS & TABLES ==================== */
+.adm-panel {
+    background: #FFFFFF;
+    border: 1px solid #E4E4E7;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(18, 18, 18, 0.03);
+}
+
+.adm-panel-head {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #E4E4E7;
+    background: #FAF9F6;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.adm-panel-title {
+    font-family: var(--font-display, 'Syne', sans-serif);
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #121212;
+    margin: 0;
+}
+
+.adm-table-wrap {
+    overflow-x: auto;
+}
+
+.adm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.87rem;
+}
+
+    .adm-table thead th {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.67rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #71717A;
+        padding: 0.75rem 1.1rem;
+        border-bottom: 1px solid #E4E4E7;
+        background: #FFFFFF;
+        white-space: nowrap;
+    }
+
+    .adm-table tbody td {
+        padding: 0.85rem 1.1rem;
+        border-bottom: 1px solid #F1F0EC;
+        vertical-align: middle;
+        color: #18181B;
+    }
+
+    .adm-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .adm-table tbody tr:hover {
+        background: #FAF9F6;
+    }
+
+/* ==================== OCCUPANCY BAR ==================== */
+.adm-occ {
+    min-width: 120px;
+}
+
+.adm-occ-track {
+    height: 6px;
+    border-radius: 999px;
+    background: #E4E4E7;
+    overflow: hidden;
+    margin-bottom: 0.25rem;
+}
+
+.adm-occ-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: #121212;
+    transition: width 0.3s ease;
+}
+
+    .adm-occ-fill.is-high {
+        background: #D72626;
+    }
+
+/* ==================== CHIPS & BUTTONS ==================== */
+.adm-iata-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    background: #121212;
+    color: #FFFFFF;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.adm-status-chip {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+    .adm-status-chip.is-confirmed {
+        background: #DCFCE7;
+        color: #166534;
+    }
+
+    .adm-status-chip.is-cancelled {
+        background: #FEE2E2;
+        color: #991B1B;
+    }
+
+    .adm-status-chip.is-roundtrip {
+        background: #121212;
+        color: #FFFFFF;
+    }
+
+    .adm-status-chip.is-hold {
+        background: #FEF3C7;
+        color: #92400E;
+    }
+
+.adm-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    height: 40px;
+    padding: 0 1.1rem;
+    border-radius: 10px;
+    border: none;
+    background: #D72626;
+    color: #FFFFFF;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.12s ease;
+}
+
+    .adm-btn-primary:hover {
+        background: #B91C1C;
+        color: #FFFFFF;
+        transform: translateY(-1px);
+    }
+
+.adm-btn-dark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    height: 36px;
+    padding: 0 0.85rem;
+    border-radius: 8px;
+    border: 1px solid #121212;
+    background: #121212;
+    color: #FFFFFF;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+    .adm-btn-dark:hover {
+        background: #27272A;
+        color: #FFFFFF;
+    }
+
+.adm-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    height: 32px;
+    padding: 0 0.65rem;
+    border-radius: 7px;
+    border: 1px solid #D4D4D8;
+    background: #FFFFFF;
+    color: #121212;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+    .adm-btn-ghost:hover {
+        border-color: #121212;
+        background: #F6F5F1;
+        color: #121212;
+    }
+
+.adm-btn-danger {
+    border-color: #FECACA;
+    color: #B91C1C;
+}
+
+    .adm-btn-danger:hover {
+        border-color: #D72626;
+        background: #FEE2E2;
+        color: #991B1B;
+    }
+
+/* ==================== FILTER BAR ==================== */
+.adm-filter-bar {
+    background: #FFFFFF;
+    border: 1px solid #E4E4E7;
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    align-items: end;
+}
+
+.adm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1 1 160px;
+    min-width: 0;
+}
+
+    .adm-field label {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #71717A;
+        text-transform: uppercase;
+    }
+
+.adm-input,
+.adm-select {
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid #D4D4D8;
+    padding: 0 0.75rem;
+    font-size: 0.86rem;
+    color: #121212;
+    background: #FAF9F6;
+    width: 100%;
+}
+
+    .adm-input:focus,
+    .adm-select:focus {
+        outline: none;
+        border-color: #121212;
+        background: #FFFFFF;
+        box-shadow: 0 0 0 3px rgba(215, 38, 38, 0.12);
+    }
+
+/* ==================== HUB CARD GRID (AIRPORTS) ==================== */
+.adm-hub-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.adm-hub-card {
+    background: #FFFFFF;
+    border: 1px solid #E4E4E7;
+    border-radius: 14px;
+    padding: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.9rem;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+    .adm-hub-card:hover {
+        border-color: #121212;
+        transform: translateY(-2px);
+    }
+
+.adm-hub-code {
+    font-family: var(--font-display, 'Syne', sans-serif);
+    font-size: 1.65rem;
+    font-weight: 800;
+    line-height: 1;
+    color: #121212;
+}
+
+/* ==================== MODAL OVERRIDES ==================== */
+.adm-modal .modal-content {
+    border-radius: 16px;
+    border: 1px solid #E4E4E7;
+    overflow: hidden;
+}
+
+.adm-modal .modal-header {
+    background: #121212;
+    color: #FFFFFF;
+    border-bottom: 2px solid #D72626;
+    padding: 1rem 1.25rem;
+}
+
+.adm-modal .modal-title {
+    font-family: var(--font-display, 'Syne', sans-serif);
+    font-weight: 800;
+    font-size: 1.05rem;
+}
+
+.adm-modal .btn-close {
+    filter: invert(1);
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 1199.98px) {
+    .adm-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .adm-hub-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767.98px) {
+    .adm-kpi-grid,
+    .adm-hub-grid {
+        grid-template-columns: 1fr;
+    }
+}
